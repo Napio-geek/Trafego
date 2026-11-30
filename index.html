@@ -3,95 +3,164 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Painel Sincronizado — Frota e Escala SFC / BA</title>
+  <title>Atlântico — Painel Sincronizado de Frota e Escala (SFC / BA)</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --panel: #111827;
-      --card: #1e293b;
-      --card-2: #0f172a;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --blue: #2563eb;
-      --cyan: #0891b2;
-      --amber: #d97706;
-      --emerald: #059669;
-      --red: #dc2626;
-      --purple: #7c3aed;
+      /* Paleta Atlântico (Teal / Verde-Petróleo + Neutros Claros) */
+      --bg: #eef4f5;
+      --panel: #ffffff;
+      --card: #f8fbfc;
+      --card-2: #f1f6f8;
+      --border: #cbd8dd;
+      --text: #0f292e;
+      --muted: #526d73;
+
+      --brand-teal: #0d7377;
+      --brand-teal-dark: #085255;
+      --brand-teal-light: #e3f2f2;
+      --brand-mint: #14919b;
+
+      /* Cores harmonizadas por setor */
+      --sec-escolar-bg: #e6f0fa;
+      --sec-escolar-bd: #3b82f6;
+      --sec-escolar-tx: #1e3a8a;
+
+      --sec-mdd-bg: #e0f5f4;
+      --sec-mdd-bd: #0d7377;
+      --sec-mdd-tx: #085255;
+
+      --sec-rod-bg: #efeafd;
+      --sec-rod-bd: #7c3aed;
+      --sec-rod-tx: #4c1d95;
+
+      --sec-urb-bg: #e3f6ec;
+      --sec-urb-bd: #059669;
+      --sec-urb-tx: #065f46;
+
+      --sec-ret-bg: #fdecec;
+      --sec-ret-bd: #dc2626;
+      --sec-ret-tx: #991b1b;
+
+      --sec-aviso-bg: #fef5e4;
+      --sec-aviso-bd: #d97706;
+      --sec-aviso-tx: #92400e;
+
+      --sec-traf-bg: #e8eef0;
+      --sec-traf-bd: #475569;
+      --sec-traf-tx: #1e293b;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 36px; }
 
-    /* Topo */
+    /* Cabeçalho com identidade Atlântico */
     header {
-      background: linear-gradient(90deg, #0f172a 0%, #172554 55%, #1e3a8a 100%);
-      border-bottom: 2px solid #3b82f6;
-      padding: 12px 18px;
+      background: linear-gradient(135deg, var(--brand-teal-dark) 0%, var(--brand-teal) 65%, var(--brand-mint) 100%);
+      border-bottom: 3px solid #7ad7de;
+      padding: 10px 18px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       position: sticky;
       top: 0;
       z-index: 50;
+      box-shadow: 0 3px 12px rgba(8, 82, 85, 0.22);
     }
-    .brand span { font-size: 0.75rem; color: #93c5fd; font-weight: 700; letter-spacing: 0.6px; display: block; }
-    .brand h1 { font-size: 1.1rem; text-transform: uppercase; }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 8px;
+      padding: 5px 10px;
+      height: 44px;
+    }
+
+    .logo-wrap svg { height: 30px; width: auto; display: block; }
+    .logo-wrap img { height: 32px; width: auto; display: block; border-radius: 4px; }
+
+    .brand-titles span {
+      font-size: 0.72rem;
+      color: #c8f3f5;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      display: block;
+    }
+    .brand-titles h1 {
+      font-size: 1.05rem;
+      color: #ffffff;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
 
     .nav-modes { display: flex; flex-wrap: wrap; gap: 6px; }
     .mode-btn {
-      padding: 8px 13px;
+      padding: 7px 12px;
       border-radius: 7px;
-      border: 1px solid #475569;
-      background: rgba(15, 23, 42, 0.75);
-      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(8, 82, 85, 0.55);
+      color: #e6f7f8;
       font-weight: 700;
-      font-size: 0.83rem;
+      font-size: 0.8rem;
       cursor: pointer;
       transition: 0.15s;
     }
-    .mode-btn:hover { color: #fff; border-color: #60a5fa; }
-    .mode-btn.active { background: #2563eb; color: #fff; border-color: #60a5fa; }
+    .mode-btn:hover { background: rgba(255, 255, 255, 0.2); color: #fff; }
+    .mode-btn.active {
+      background: #ffffff;
+      color: var(--brand-teal-dark);
+      border-color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
 
     .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .search-input {
-      padding: 7px 11px;
-      border-radius: 6px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #fff;
-      font-size: 0.84rem;
-      width: 195px;
-    }
-    .date-input {
+    .search-input, .date-input {
       padding: 6px 10px;
       border-radius: 6px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #fff;
-      font-size: 0.84rem;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
     }
+    .search-input { width: 185px; }
 
     button.btn {
       padding: 7px 11px;
       border-radius: 6px;
       border: none;
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      transition: 0.15s;
     }
-    .btn-primary { background: var(--blue); color: #fff; }
-    .btn-success { background: var(--emerald); color: #fff; }
-    .btn-warning { background: var(--amber); color: #000; }
-    .btn-danger { background: var(--red); color: #fff; }
-    .btn-outline { background: rgba(15, 23, 42, 0.75); border: 1px solid #475569; color: #e2e8f0; }
-    .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+    .btn-primary { background: var(--brand-teal); color: #fff; }
+    .btn-primary:hover { background: var(--brand-teal-dark); }
+    .btn-success { background: #0f766e; color: #fff; border: 1px solid #5eead4; }
+    .btn-success:hover { background: #115e59; }
+    .btn-warning { background: #f59e0b; color: #1e293b; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-outline { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.38); color: #fff; }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.24); }
+    .panel-card .btn-outline, .box-hdr .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-sm { padding: 5px 9px; font-size: 0.75rem; }
 
     .wrap { max-width: 1500px; margin: 14px auto; padding: 0 14px; }
 
@@ -105,14 +174,16 @@
     .kpi {
       background: var(--panel);
       border: 1px solid var(--border);
+      border-top: 3px solid var(--brand-teal);
       border-radius: 8px;
       padding: 10px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      box-shadow: 0 1px 4px rgba(15, 41, 46, 0.05);
     }
-    .kpi .lbl { font-size: 0.75rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
-    .kpi .val { font-size: 1.3rem; font-weight: 800; }
+    .kpi .lbl { font-size: 0.73rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi .val { font-size: 1.3rem; font-weight: 800; color: var(--brand-teal-dark); }
 
     /* Quadro Principal */
     .board-grid {
@@ -131,32 +202,39 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
+      box-shadow: 0 2px 6px rgba(15, 41, 46, 0.05);
     }
     .box-hdr {
       padding: 9px 13px;
       font-weight: 800;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       letter-spacing: 0.4px;
       text-transform: uppercase;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .hdr-escolar { background: #1e3a8a; color: #dbeafe; border-bottom: 2px solid #3b82f6; }
-    .hdr-mdd { background: #0e7490; color: #cffafe; border-bottom: 2px solid #06b6d4; }
-    .hdr-rod { background: #5b21b6; color: #ede9fe; border-bottom: 2px solid #8b5cf6; }
-    .hdr-urb { background: #065f46; color: #d1fae5; border-bottom: 2px solid #10b981; }
-    .hdr-ret { background: #991b1b; color: #fee2e2; border-bottom: 2px solid #ef4444; }
-    .hdr-aviso { background: #92400e; color: #fef3c7; border-bottom: 2px solid #f59e0b; }
-    .hdr-traf { background: #334155; color: #f1f5f9; border-bottom: 2px solid #64748b; }
+    .hdr-escolar { background: var(--sec-escolar-bg); color: var(--sec-escolar-tx); border-bottom: 2px solid var(--sec-escolar-bd); }
+    .hdr-mdd { background: var(--sec-mdd-bg); color: var(--sec-mdd-tx); border-bottom: 2px solid var(--sec-mdd-bd); }
+    .hdr-rod { background: var(--sec-rod-bg); color: var(--sec-rod-tx); border-bottom: 2px solid var(--sec-rod-bd); }
+    .hdr-urb { background: var(--sec-urb-bg); color: var(--sec-urb-tx); border-bottom: 2px solid var(--sec-urb-bd); }
+    .hdr-ret { background: var(--sec-ret-bg); color: var(--sec-ret-tx); border-bottom: 2px solid var(--sec-ret-bd); }
+    .hdr-aviso { background: var(--sec-aviso-bg); color: var(--sec-aviso-tx); border-bottom: 2px solid var(--sec-aviso-bd); }
+    .hdr-traf { background: var(--sec-traf-bg); color: var(--sec-traf-tx); border-bottom: 2px solid var(--sec-traf-bd); }
 
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
     .one-col { display: flex; flex-direction: column; gap: 6px; padding: 10px; }
     .col-stack-items { display: flex; flex-direction: column; gap: 6px; }
     .sub-title {
-      font-size: 0.75rem; font-weight: 800; color: #38bdf8;
-      text-align: center; padding-bottom: 4px; margin-bottom: 6px;
-      border-bottom: 1px solid var(--border);
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--brand-teal-dark);
+      background: var(--brand-teal-light);
+      border-radius: 5px;
+      text-align: center;
+      padding: 3px 6px;
+      margin-bottom: 6px;
+      border: 1px solid #b6dfdf;
     }
 
     /* Card Interativo de Carro */
@@ -171,116 +249,201 @@
       flex-direction: column;
       gap: 3px;
     }
-    .car-card:hover { border-color: #60a5fa; transform: translateY(-1px); }
-    .car-card.retido { background: rgba(220, 38, 38, 0.16); border-color: #ef4444; }
-    .car-card.reserva { background: rgba(245, 158, 11, 0.14); border-color: #f59e0b; }
-    .car-card.escalado { border-left: 4px solid #10b981; }
+    .car-card:hover {
+      border-color: var(--brand-teal);
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(13, 115, 119, 0.12);
+      transform: translateY(-1px);
+    }
+    .car-card.retido { background: #fff5f5; border-color: #f87171; }
+    .car-card.reserva { background: #fffbeb; border-color: #fbbf24; }
+    .car-card.escalado { border-left: 4px solid var(--brand-teal); }
 
     .car-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .car-prefix { font-family: Consolas, monospace; font-weight: 800; color: #60a5fa; font-size: 0.88rem; }
-    .car-card.retido .car-prefix { color: #fca5a5; }
-    .car-regiao { font-size: 0.78rem; font-weight: 700; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .car-prefix { font-family: Consolas, monospace; font-weight: 800; color: var(--brand-teal-dark); font-size: 0.88rem; }
+    .car-card.retido .car-prefix { color: #b91c1c; }
+    .car-regiao { font-size: 0.78rem; font-weight: 700; color: #334e54; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .car-driver-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       margin-top: 2px;
       padding-top: 3px;
-      border-top: 1px dashed rgba(148, 163, 184, 0.25);
+      border-top: 1px dashed var(--border);
     }
-    .driver-active { color: #6ee7b7; font-weight: 700; }
-    .driver-none { color: #94a3b8; font-style: italic; font-size: 0.75rem; }
-    .tag-white { background: #f8fafc; color: #0f172a; font-size: 0.62rem; font-weight: 800; padding: 1px 5px; border-radius: 4px; }
+    .driver-active { color: #065f46; font-weight: 700; }
+    .driver-none { color: #7a9298; font-style: italic; font-size: 0.74rem; }
+    .tag-white {
+      background: #ffffff;
+      color: #0f292e;
+      border: 1px solid #94a3b8;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
 
     /* Retenção / Avisos / Tráfego */
     .ret-card {
-      background: rgba(127, 29, 29, 0.35); border: 1px solid #dc2626;
-      border-radius: 7px; padding: 8px 10px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer;
+      background: #fff5f5;
+      border: 1px solid #fca5a5;
+      border-radius: 7px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
     }
-    .ret-card .p { font-family: monospace; font-weight: 800; color: #fca5a5; }
-    .ret-card .m { flex: 1; font-size: 0.8rem; color: #fecaca; }
+    .ret-card:hover { border-color: #dc2626; }
+    .ret-card .p { font-family: monospace; font-weight: 800; color: #b91c1c; }
+    .ret-card .m { flex: 1; font-size: 0.8rem; color: #7f1d1d; font-weight: 600; }
 
-    .chips-white { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chips-white { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     .chip-w {
-      background: #f1f5f9; color: #0f172a; font-family: monospace; font-weight: 800;
-      padding: 4px 8px; border-radius: 6px; font-size: 0.82rem; border: 2px solid #94a3b8;
+      background: #ffffff;
+      color: #0f292e;
+      font-family: monospace;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      border: 1.5px solid #94a3b8;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
     }
 
     .traf-item {
-      background: var(--card); border: 1px solid var(--border); border-radius: 6px;
-      padding: 8px 10px; display: flex; justify-content: space-between; font-size: 0.84rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
     }
+    .traf-item span { color: var(--brand-teal-dark); font-weight: 700; }
 
-    /* Abas secundárias: Escala com Barreiras / Histórico / Motoristas */
+    /* Abas secundárias */
     .panel-card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
-      padding: 18px; margin-bottom: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(15, 41, 46, 0.05);
     }
-    .panel-card h2 { font-size: 1.05rem; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .panel-card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--brand-teal-dark);
+    }
 
     .sector-bar {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 8px; margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
     }
     .sec-tab {
-      padding: 11px; border-radius: 8px; border: 2px solid var(--border);
-      background: var(--card); color: #fff; font-weight: 700; cursor: pointer; text-align: center;
+      padding: 11px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
     }
-    .sec-tab.active[data-sec="Linha"] { background: #1d4ed8; border-color: #60a5fa; }
-    .sec-tab.active[data-sec="Escolar"] { background: #b45309; border-color: #fbbf24; }
-    .sec-tab.active[data-sec="Universitário"] { background: #6d28d9; border-color: #a78bfa; }
-    .sec-tab.active[data-sec="Especial"] { background: #047857; border-color: #34d399; }
+    .sec-tab.active {
+      background: var(--brand-teal);
+      color: #ffffff;
+      border-color: var(--brand-teal-dark);
+    }
 
     .barrier-banner {
-      background: rgba(245, 158, 11, 0.12); border: 1px solid #f59e0b;
-      border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.86rem;
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      color: #78350f;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
     }
-    .barrier-banner.open-exc { background: rgba(239, 68, 68, 0.16); border-color: #ef4444; }
+    .barrier-banner.open-exc { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
 
     .form-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 12px; align-items: end;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      align-items: end;
     }
     label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; font-weight: 700; }
     input, select {
-      width: 100%; padding: 9px 10px; border-radius: 7px;
-      border: 1px solid #475569; background: var(--card-2); color: #fff; font-size: 0.9rem;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.9rem;
     }
 
-    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); background: rgba(15, 23, 42, 0.5); }
+    th { color: var(--brand-teal-dark); background: var(--brand-teal-light); font-weight: 700; }
 
     .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; display: inline-block; }
-    .b-exc { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
-    .b-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
-    .b-off { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .b-exc { background: #fee2e2; color: #991b1b; }
+    .b-ok { background: #dcfce7; color: #166534; }
+    .b-off { background: #fee2e2; color: #991b1b; }
 
     .hist-kpis {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 12px; margin: 14px 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
     }
-    .h-kpi { background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
-    .h-kpi .n { font-size: 1.6rem; font-weight: 800; color: #60a5fa; }
-    .h-kpi .t { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .h-kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--brand-teal);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .h-kpi .n { font-size: 1.6rem; font-weight: 800; color: var(--brand-teal-dark); }
+    .h-kpi .t { font-size: 0.78rem; color: var(--muted); margin-top: 3px; font-weight: 600; }
 
     /* Modais */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      position: fixed; inset: 0; background: rgba(15, 41, 46, 0.55);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      background: var(--panel); border: 1px solid #475569;
-      border-radius: 12px; max-width: 490px; width: 100%; padding: 20px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--brand-teal);
+      border-radius: 12px;
+      max-width: 490px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
     }
-    .modal h3 { margin-bottom: 12px; font-size: 1.05rem; }
+    .modal h3 { margin-bottom: 12px; font-size: 1.05rem; color: var(--brand-teal-dark); }
     .fg { margin-bottom: 11px; }
     .chk { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; margin-top: 6px; }
     .chk input { width: auto; }
@@ -291,9 +454,26 @@
 <body>
 
 <header>
-  <div class="brand">
-    <span>PADRÃO ATLÂNTICO • SÃO FRANCISCO DO CONDE / BA</span>
-    <h1>Painel Sincronizado: Frota &amp; Escala</h1>
+  <div class="brand-box">
+    <!-- Logo Atlântico (SVG vetorial embutido; se preferir usar arquivo local, preencha LOGO_IMG_URL no script) -->
+    <div class="logo-wrap" id="logoContainer" title="Atlântico">
+      <svg id="logoSvg" viewBox="0 0 245 48" xmlns="http://www.w3.org/2000/svg" aria-label="ATLÂNTICO">
+        <!-- Anel externo com aberturas e seta/bússola -->
+        <g transform="translate(24, 24)">
+          <path d="M 0 -19 A 19 19 0 1 1 -15.4 11.1" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M -17.5 5.5 A 19 19 0 0 1 -7.5 -17.5" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
+          <polygon points="1,-12 10,8 1,4 -8,8" fill="#ffffff"/>
+        </g>
+        <!-- Tipografia ATLÂNTICO -->
+        <text x="52" y="32" fill="#ffffff" font-family="'Segoe UI', Arial, sans-serif" font-weight="800" font-style="italic" font-size="25" letter-spacing="1.2">ATLÂNTICO</text>
+      </svg>
+      <img id="logoImg" class="hidden" alt="Logo Atlântico" />
+    </div>
+
+    <div class="brand-titles">
+      <span>SÃO FRANCISCO DO CONDE / BA</span>
+      <h1>Painel Sincronizado: Frota &amp; Escala</h1>
+    </div>
   </div>
 
   <div class="nav-modes">
@@ -319,11 +499,11 @@
   <!-- KPIs -->
   <div class="kpi-grid">
     <div class="kpi"><span class="lbl">Carros no Quadro</span><span class="val" id="kCarros">0</span></div>
-    <div class="kpi"><span class="lbl">Escalados na Data</span><span class="val" style="color:#34d399" id="kEscalados">0</span></div>
-    <div class="kpi"><span class="lbl">Escolar</span><span class="val" style="color:#60a5fa" id="kEscolar">0</span></div>
-    <div class="kpi"><span class="lbl">MDD / SFC</span><span class="val" style="color:#22d3ee" id="kMddSfc">0</span></div>
-    <div class="kpi"><span class="lbl">Rodoviário / Urbano</span><span class="val" style="color:#c084fc" id="kRodUrb">0</span></div>
-    <div class="kpi"><span class="lbl">Retenção</span><span class="val" style="color:#f87171" id="kRet">0</span></div>
+    <div class="kpi"><span class="lbl">Escalados na Data</span><span class="val" id="kEscalados">0</span></div>
+    <div class="kpi"><span class="lbl">Escolar</span><span class="val" id="kEscolar">0</span></div>
+    <div class="kpi"><span class="lbl">MDD / SFC</span><span class="val" id="kMddSfc">0</span></div>
+    <div class="kpi"><span class="lbl">Rodoviário / Urbano</span><span class="val" id="kRodUrb">0</span></div>
+    <div class="kpi"><span class="lbl">Retenção</span><span class="val" style="color:#b91c1c" id="kRet">0</span></div>
   </div>
 
   <!-- ===================================================== -->
@@ -416,7 +596,7 @@
   <section id="view-escala" class="hidden">
     <div class="panel-card">
       <h2>
-        <span>Lançamento de Escala Sincronizada — Setor: <strong id="lblSetorEsc" style="color:#60a5fa">Linha</strong></span>
+        <span>Lançamento de Escala Sincronizada — Setor: <strong id="lblSetorEsc">Linha</strong></span>
         <span style="font-size:0.82rem; color:var(--muted);">Ao salvar, o motorista já aparece no carro escolhido no Quadro Interativo</span>
       </h2>
 
@@ -507,7 +687,7 @@
         <div class="h-kpi"><div class="n" id="hDias">0</div><div class="t">Dias Escalados</div></div>
         <div class="h-kpi"><div class="n" id="hQtd">0</div><div class="t">Total de Registros</div></div>
         <div class="h-kpi"><div class="n" id="hSetor" style="font-size:1.2rem">-</div><div class="t">Setor Fixo</div></div>
-        <div class="h-kpi"><div class="n" id="hExc" style="color:#f59e0b">0</div><div class="t">Exceções</div></div>
+        <div class="h-kpi"><div class="n" id="hExc" style="color:#b45309">0</div><div class="t">Exceções</div></div>
       </div>
 
       <div class="table-wrap">
@@ -591,7 +771,7 @@
   </section>
 </div>
 
-<!-- MODAL INTERATIVO DO CARRO (EDITA DADOS + ESCALA MOTORISTA NA DATA) -->
+<!-- MODAL INTERATIVO DO CARRO -->
 <div class="modal-bg" id="modalCarro">
   <div class="modal">
     <h3 id="mcTitulo">Painel do Carro</h3>
@@ -695,12 +875,13 @@
 </div>
 
 <script>
+  // Se quiser usar uma imagem local do logo (ex: "logo-atlantico.png"), coloque o caminho aqui:
+  const LOGO_IMG_URL = "";
   const SENHA_EXCECAO = "1234";
-  const STORAGE_KEY = "atlantico_painel_sincronizado_sfc_v1";
+  const STORAGE_KEY = "atlantico_painel_sincronizado_sfc_v2";
 
   const PADRAO_INICIAL = {
     carros: [
-      // ESCOLAR
       { id: "e1", setor: "ESCOLAR", prefixo: "6125", detalhe: "RETIDO", status: "RETIDO", branco: true },
       { id: "e2", setor: "ESCOLAR", prefixo: "6126", detalhe: "ADALMIR", status: "OPERANDO", branco: false },
       { id: "e3", setor: "ESCOLAR", prefixo: "881325", detalhe: "ALEXANDRE", status: "OPERANDO", branco: false },
@@ -743,21 +924,18 @@
       { id: "e40", setor: "ESCOLAR", prefixo: "881454", detalhe: "L. HENRIQUE", status: "OPERANDO", branco: false },
       { id: "e41", setor: "ESCOLAR", prefixo: "881180", detalhe: "ALEANDRO", status: "OPERANDO", branco: false },
 
-      // MDD
       { id: "m1", setor: "MDD", prefixo: "882403", detalhe: "PARALELA", status: "OPERANDO", branco: false },
       { id: "m2", setor: "MDD", prefixo: "882402", detalhe: "PARALELA", status: "OPERANDO", branco: false },
       { id: "m3", setor: "MDD", prefixo: "882569", detalhe: "COMÉRCIO", status: "OPERANDO", branco: false },
       { id: "m4", setor: "MDD", prefixo: "882568", detalhe: "PARALELA", status: "OPERANDO", branco: false },
       { id: "m5", setor: "MDD", prefixo: "881248", detalhe: "CURSO TÉCNICO", status: "OPERANDO", branco: false },
 
-      // SFC
       { id: "s1", setor: "SFC", prefixo: "881251", detalhe: "PARALELA", status: "OPERANDO", branco: false },
       { id: "s2", setor: "SFC", prefixo: "881903", detalhe: "CENTRO", status: "OPERANDO", branco: false },
       { id: "s3", setor: "SFC", prefixo: "881254", detalhe: "CENTRO / PARALELA", status: "OPERANDO", branco: false },
       { id: "s4", setor: "SFC", prefixo: "882208", detalhe: "PARALELA", status: "OPERANDO", branco: false },
       { id: "s5", setor: "SFC", prefixo: "881249", detalhe: "PARALELA (LAURO) DISTRITO", status: "OPERANDO", branco: false },
 
-      // RODOVIÁRIO
       { id: "r1", setor: "RODOVIARIO", prefixo: "881903", detalhe: "GEOVANDO / EDVALDO", status: "OPERANDO", branco: false },
       { id: "r2", setor: "RODOVIARIO", prefixo: "881908", detalhe: "RESERVA", status: "RESERVA", branco: false },
       { id: "r3", setor: "RODOVIARIO", prefixo: "881911", detalhe: "LUÍS", status: "OPERANDO", branco: false },
@@ -769,7 +947,6 @@
       { id: "r9", setor: "RODOVIARIO", prefixo: "881254", detalhe: "PEDRO", status: "OPERANDO", branco: false },
       { id: "r10", setor: "RODOVIARIO", prefixo: "881906", detalhe: "FRAGA", status: "OPERANDO", branco: false },
 
-      // URBANO (REGIÕES)
       { id: "u1", setor: "URBANO", prefixo: "8824148", detalhe: "SANTA ELISA", status: "OPERANDO", branco: false },
       { id: "u2", setor: "URBANO", prefixo: "8824149", detalhe: "JABEQUARA", status: "OPERANDO", branco: false },
       { id: "u3", setor: "URBANO", prefixo: "8824150", detalhe: "COROADO", status: "OPERANDO", branco: false },
@@ -820,6 +997,16 @@
   let setorEscAtual = "Linha";
   let excecaoAtiva = false;
 
+  function aplicarLogoConfigurado() {
+    if (LOGO_IMG_URL) {
+      const img = document.getElementById("logoImg");
+      const svg = document.getElementById("logoSvg");
+      img.src = LOGO_IMG_URL;
+      img.classList.remove("hidden");
+      svg.classList.add("hidden");
+    }
+  }
+
   function carregarDB() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
@@ -846,6 +1033,7 @@
   }
 
   window.addEventListener("DOMContentLoaded", () => {
+    aplicarLogoConfigurado();
     const hoje = new Date().toISOString().slice(0, 10);
     document.getElementById("dataOperacao").value = hoje;
     document.getElementById("fEscData").value = hoje;
@@ -876,8 +1064,7 @@
   }
 
   function mapSetorQuadroParaEscala(setorQuadro) {
-    if (setorQuadro === "ESCOLAR") return "Escolar";
-    return "Linha";
+    return setorQuadro === "ESCOLAR" ? "Escolar" : "Linha";
   }
 
   function escalasDaData(dt) {
@@ -888,9 +1075,6 @@
     return db.escalas.find(e => e.data === dt && (e.carroId === carro.id || e.prefixo === carro.prefixo));
   }
 
-  // =========================================================
-  // RENDERIZAÇÃO PRINCIPAL (QUADRO + ESCALA + HISTÓRICO + MOT)
-  // =========================================================
   function renderizarTudo() {
     const dt = dataAtiva();
     const termo = document.getElementById("buscaQuadro").value.trim().toLowerCase();
@@ -916,7 +1100,7 @@
 
       const driverHtml = esc
         ? `<span class="driver-active">Mot: ${esc.motoristaNome} (${esc.turno})</span>`
-        : `<span class="driver-none">Sem motorista na escala (${formatarBR(dt)})</span>`;
+        : `<span class="driver-none">Sem motorista (${formatarBR(dt)})</span>`;
 
       return `
         <div class="${cls}" onclick="abrirModalCarro('${c.id}')" title="Clique para escalar motorista ou editar carro">
@@ -930,7 +1114,6 @@
       `;
     };
 
-    // Escolar
     const escList = db.carros.filter(c => c.setor === "ESCOLAR" && bateBusca(c));
     const midEsc = Math.ceil(escList.length / 2);
     document.getElementById("boxEscolar").innerHTML = `
@@ -939,14 +1122,12 @@
     `;
     document.getElementById("cEscolar").textContent = escList.length;
 
-    // MDD & SFC
     const mddList = db.carros.filter(c => c.setor === "MDD" && bateBusca(c));
     const sfcList = db.carros.filter(c => c.setor === "SFC" && bateBusca(c));
     document.getElementById("boxMDD").innerHTML = mddList.map(makeCarCard).join("");
     document.getElementById("boxSFC").innerHTML = sfcList.map(makeCarCard).join("");
     document.getElementById("cMddSfc").textContent = mddList.length + sfcList.length;
 
-    // Rodoviário
     const rodList = db.carros.filter(c => c.setor === "RODOVIARIO" && bateBusca(c));
     const midRod = Math.ceil(rodList.length / 2);
     document.getElementById("boxRod").innerHTML = `
@@ -955,7 +1136,6 @@
     `;
     document.getElementById("cRod").textContent = rodList.length;
 
-    // Urbano
     const urbList = db.carros.filter(c => c.setor === "URBANO" && bateBusca(c));
     const midUrb = Math.ceil(urbList.length / 2);
     document.getElementById("boxUrb").innerHTML = `
@@ -964,7 +1144,6 @@
     `;
     document.getElementById("cUrb").textContent = urbList.length;
 
-    // Retenção
     const retList = db.retencao.filter(r =>
       !termo || r.prefixo.toLowerCase().includes(termo) || r.motivo.toLowerCase().includes(termo)
     );
@@ -977,17 +1156,14 @@
         `).join("")
       : `<div style="color:var(--muted); font-size:0.82rem; text-align:center;">Sem retenções.</div>`;
 
-    // Carros brancos
     const brancos = [...new Set(db.carros.filter(c => c.branco).map(c => c.prefixo))];
     document.getElementById("cBrancos").textContent = brancos.length;
     document.getElementById("boxBrancos").innerHTML = brancos.map(p => `<span class="chip-w">${p}</span>`).join("");
 
-    // Tráfego
     document.getElementById("boxTraf").innerHTML = db.trafego.map(t => `
-      <div class="traf-item"><strong>${t.nome}</strong><span style="color:#93c5fd; font-weight:700;">${t.horario}</span></div>
+      <div class="traf-item"><strong>${t.nome}</strong><span>${t.horario}</span></div>
     `).join("");
 
-    // KPIs
     document.getElementById("kCarros").textContent = db.carros.length;
     document.getElementById("kEscalados").textContent = escDia.length;
     document.getElementById("kEscolar").textContent = db.carros.filter(c => c.setor === "ESCOLAR").length;
@@ -995,7 +1171,6 @@
     document.getElementById("kRodUrb").textContent = db.carros.filter(c => c.setor === "RODOVIARIO" || c.setor === "URBANO").length;
     document.getElementById("kRet").textContent = db.retencao.length;
 
-    // Atualizar abas de Escala, Histórico e Motoristas
     renderizarFormularioEscala();
     renderizarTabelaEscalas();
     renderizarMotoristas();
@@ -1003,9 +1178,6 @@
     renderizarHistorico();
   }
 
-  // =========================================================
-  // MODAL DO CARRO (SINCRONIZA COM ESCALA DO DIA)
-  // =========================================================
   function abrirModalCarro(id = "") {
     const dt = dataAtiva();
     document.getElementById("mcId").value = "";
@@ -1067,13 +1239,11 @@
       db.carros.push({ id: carroIdFinal, setor, prefixo, detalhe, status, branco });
     }
 
-    // Sincronizar escala do motorista na data ativa
     db.escalas = db.escalas.filter(e => !(e.data === dt && (e.carroId === carroIdFinal || e.prefixo === prefixo)));
 
     if (motId) {
       const mot = db.motoristas.find(m => m.id === motId);
       if (mot) {
-        // Remove outra escala do mesmo motorista na mesma data para evitar duplicidade
         db.escalas = db.escalas.filter(e => !(e.data === dt && e.motoristaId === mot.id));
         const setorEsc = mapSetorQuadroParaEscala(setor);
         db.escalas.push({
@@ -1104,9 +1274,6 @@
     salvarDB();
   }
 
-  // =========================================================
-  // ESCALA COM BARREIRAS + SENHA
-  // =========================================================
   function escolherSetorEsc(setor, btn) {
     setorEscAtual = setor;
     excecaoAtiva = false;
@@ -1243,9 +1410,6 @@
     `).join("");
   }
 
-  // =========================================================
-  // HISTÓRICO & DIAS TRABALHADOS
-  // =========================================================
   function renderizarSelectHistorico() {
     const sel = document.getElementById("hMot");
     const prev = sel.value;
@@ -1296,9 +1460,6 @@
     `).join("");
   }
 
-  // =========================================================
-  // MOTORISTAS CRUD
-  // =========================================================
   function salvarMotorista(e) {
     e.preventDefault();
     const id = document.getElementById("mId").value;
@@ -1369,9 +1530,6 @@
     `).join("");
   }
 
-  // =========================================================
-  // RETENÇÃO, TRÁFEGO, WHATSAPP & BACKUP
-  // =========================================================
   function abrirModalRet(id = "") {
     if (id) {
       const r = db.retencao.find(x => x.id === id);
@@ -1423,7 +1581,7 @@
 
   function copiarWhatsApp() {
     const dt = dataAtiva();
-    let txt = `*FROTA & ESCALA - SFC / BA (${formatarBR(dt)})*\n\n`;
+    let txt = `*ATLÂNTICO - FROTA & ESCALA SFC / BA (${formatarBR(dt)})*\n\n`;
     ["ESCOLAR", "MDD", "SFC", "RODOVIARIO", "URBANO"].forEach(setor => {
       const lista = db.carros.filter(c => c.setor === setor);
       if (lista.length) {
@@ -1447,7 +1605,7 @@
     const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `painel-frota-escala-${dataAtiva()}.json`;
+    a.download = `atlantico-frota-escala-${dataAtiva()}.json`;
     a.click();
   }
 
