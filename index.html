@@ -3,274 +3,451 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Escala de Motoristas (localStorage)</title>
+  <title>Painel Sincronizado — Frota e Escala SFC / BA</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #334155;
-      --border: #475569;
+      --bg: #0b1120;
+      --panel: #111827;
+      --card: #1e293b;
+      --card-2: #0f172a;
+      --border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --linha: #2563eb;
-      --escolar: #d97706;
-      --universitario: #7c3aed;
-      --especial: #059669;
+      --blue: #2563eb;
+      --cyan: #0891b2;
+      --amber: #d97706;
+      --emerald: #059669;
+      --red: #dc2626;
+      --purple: #7c3aed;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 36px; }
 
+    /* Topo */
     header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 16px 20px;
+      background: linear-gradient(90deg, #0f172a 0%, #172554 55%, #1e3a8a 100%);
+      border-bottom: 2px solid #3b82f6;
+      padding: 12px 18px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       position: sticky;
       top: 0;
-      z-index: 40;
+      z-index: 50;
     }
+    .brand span { font-size: 0.75rem; color: #93c5fd; font-weight: 700; letter-spacing: 0.6px; display: block; }
+    .brand h1 { font-size: 1.1rem; text-transform: uppercase; }
 
-    header h1 { font-size: 1.15rem; }
-    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-
-    .container { max-width: 1150px; margin: 20px auto; padding: 0 16px; }
-
-    .main-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-    .main-tab {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 10px 16px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .main-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    .sector-tabs {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-    .sector-btn {
-      padding: 14px;
-      border-radius: 10px;
-      border: 2px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
+    .nav-modes { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mode-btn {
+      padding: 8px 13px;
+      border-radius: 7px;
+      border: 1px solid #475569;
+      background: rgba(15, 23, 42, 0.75);
+      color: #cbd5e1;
       font-weight: 700;
+      font-size: 0.83rem;
       cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
+      transition: 0.15s;
     }
-    .sector-btn span.count { font-size: 0.8rem; font-weight: 400; color: var(--muted); }
-    .sector-btn.active[data-sector="Linha"] { background: var(--linha); border-color: #60a5fa; }
-    .sector-btn.active[data-sector="Escolar"] { background: var(--escolar); border-color: #fbbf24; }
-    .sector-btn.active[data-sector="Universitário"] { background: var(--universitario); border-color: #a78bfa; }
-    .sector-btn.active[data-sector="Especial"] { background: var(--especial); border-color: #34d399; }
-    .sector-btn.active span.count { color: #f8fafc; }
+    .mode-btn:hover { color: #fff; border-color: #60a5fa; }
+    .mode-btn.active { background: #2563eb; color: #fff; border-color: #60a5fa; }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 20px;
+    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .search-input {
+      padding: 7px 11px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.84rem;
+      width: 195px;
     }
-    .card h2 {
-      font-size: 1.08rem;
-      margin-bottom: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .grid-form {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 14px;
-      align-items: end;
-    }
-
-    label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.94rem;
+    .date-input {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.84rem;
     }
 
     button.btn {
-      padding: 10px 15px;
-      border-radius: 8px;
+      padding: 7px 11px;
+      border-radius: 6px;
       border: none;
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 0.8rem;
       cursor: pointer;
-      font-size: 0.88rem;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
+      gap: 5px;
     }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-warning { background: var(--warning); color: #000; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-success { background: var(--emerald); color: #fff; }
+    .btn-warning { background: var(--amber); color: #000; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-outline { background: rgba(15, 23, 42, 0.75); border: 1px solid #475569; color: #e2e8f0; }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
 
-    .barrier-box {
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid var(--warning);
-      border-radius: 8px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.9rem;
-    }
-    .barrier-box.unlocked {
-      background: rgba(239, 68, 68, 0.15);
-      border-color: var(--danger);
-    }
+    .wrap { max-width: 1500px; margin: 14px auto; padding: 0 14px; }
 
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid var(--surface-2); }
-    th { color: var(--muted); font-weight: 600; background: rgba(15, 23, 42, 0.45); }
-
-    .badge {
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      display: inline-block;
-    }
-    .badge-Linha { background: rgba(37, 99, 235, 0.25); color: #93c5fd; }
-    .badge-Escolar { background: rgba(217, 119, 6, 0.25); color: #fcd34d; }
-    .badge-Universitário { background: rgba(124, 58, 237, 0.25); color: #c4b5fd; }
-    .badge-Especial { background: rgba(5, 150, 105, 0.25); color: #6ee7b7; }
-    .badge-Ativo { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
-    .badge-Inativo { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-    .badge-excecao { background: rgba(239, 68, 68, 0.25); color: #fca5a5; margin-left: 4px; }
-
+    /* KPIs */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 14px;
-      margin: 16px 0;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
     }
     .kpi {
-      background: var(--bg);
-      border: 1px solid var(--surface-2);
-      border-radius: 10px;
-      padding: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-    .kpi .num { font-size: 1.75rem; font-weight: 800; color: var(--primary); }
-    .kpi .lbl { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    .kpi .lbl { font-size: 0.75rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .kpi .val { font-size: 1.3rem; font-weight: 800; }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
+    /* Quadro Principal */
+    .board-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1.15fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1120px) { .board-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 720px) { .board-grid { grid-template-columns: 1fr; } }
+
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .box-hdr {
+      padding: 9px 13px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hdr-escolar { background: #1e3a8a; color: #dbeafe; border-bottom: 2px solid #3b82f6; }
+    .hdr-mdd { background: #0e7490; color: #cffafe; border-bottom: 2px solid #06b6d4; }
+    .hdr-rod { background: #5b21b6; color: #ede9fe; border-bottom: 2px solid #8b5cf6; }
+    .hdr-urb { background: #065f46; color: #d1fae5; border-bottom: 2px solid #10b981; }
+    .hdr-ret { background: #991b1b; color: #fee2e2; border-bottom: 2px solid #ef4444; }
+    .hdr-aviso { background: #92400e; color: #fef3c7; border-bottom: 2px solid #f59e0b; }
+    .hdr-traf { background: #334155; color: #f1f5f9; border-bottom: 2px solid #64748b; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+    .one-col { display: flex; flex-direction: column; gap: 6px; padding: 10px; }
+    .col-stack-items { display: flex; flex-direction: column; gap: 6px; }
+    .sub-title {
+      font-size: 0.75rem; font-weight: 800; color: #38bdf8;
+      text-align: center; padding-bottom: 4px; margin-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Card Interativo de Carro */
+    .car-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .car-card:hover { border-color: #60a5fa; transform: translateY(-1px); }
+    .car-card.retido { background: rgba(220, 38, 38, 0.16); border-color: #ef4444; }
+    .car-card.reserva { background: rgba(245, 158, 11, 0.14); border-color: #f59e0b; }
+    .car-card.escalado { border-left: 4px solid #10b981; }
+
+    .car-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .car-prefix { font-family: Consolas, monospace; font-weight: 800; color: #60a5fa; font-size: 0.88rem; }
+    .car-card.retido .car-prefix { color: #fca5a5; }
+    .car-regiao { font-size: 0.78rem; font-weight: 700; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .car-driver-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      margin-top: 2px;
+      padding-top: 3px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.25);
+    }
+    .driver-active { color: #6ee7b7; font-weight: 700; }
+    .driver-none { color: #94a3b8; font-style: italic; font-size: 0.75rem; }
+    .tag-white { background: #f8fafc; color: #0f172a; font-size: 0.62rem; font-weight: 800; padding: 1px 5px; border-radius: 4px; }
+
+    /* Retenção / Avisos / Tráfego */
+    .ret-card {
+      background: rgba(127, 29, 29, 0.35); border: 1px solid #dc2626;
+      border-radius: 7px; padding: 8px 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer;
+    }
+    .ret-card .p { font-family: monospace; font-weight: 800; color: #fca5a5; }
+    .ret-card .m { flex: 1; font-size: 0.8rem; color: #fecaca; }
+
+    .chips-white { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip-w {
+      background: #f1f5f9; color: #0f172a; font-family: monospace; font-weight: 800;
+      padding: 4px 8px; border-radius: 6px; font-size: 0.82rem; border: 2px solid #94a3b8;
+    }
+
+    .traf-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+      padding: 8px 10px; display: flex; justify-content: space-between; font-size: 0.84rem;
+    }
+
+    /* Abas secundárias: Escala com Barreiras / Histórico / Motoristas */
+    .panel-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 18px; margin-bottom: 14px;
+    }
+    .panel-card h2 { font-size: 1.05rem; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+    .sector-bar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px; margin-bottom: 14px;
+    }
+    .sec-tab {
+      padding: 11px; border-radius: 8px; border: 2px solid var(--border);
+      background: var(--card); color: #fff; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .sec-tab.active[data-sec="Linha"] { background: #1d4ed8; border-color: #60a5fa; }
+    .sec-tab.active[data-sec="Escolar"] { background: #b45309; border-color: #fbbf24; }
+    .sec-tab.active[data-sec="Universitário"] { background: #6d28d9; border-color: #a78bfa; }
+    .sec-tab.active[data-sec="Especial"] { background: #047857; border-color: #34d399; }
+
+    .barrier-banner {
+      background: rgba(245, 158, 11, 0.12); border: 1px solid #f59e0b;
+      border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.86rem;
+    }
+    .barrier-banner.open-exc { background: rgba(239, 68, 68, 0.16); border-color: #ef4444; }
+
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px; align-items: end;
+    }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; font-weight: 700; }
+    input, select {
+      width: 100%; padding: 9px 10px; border-radius: 7px;
+      border: 1px solid #475569; background: var(--card-2); color: #fff; font-size: 0.9rem;
+    }
+
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); background: rgba(15, 23, 42, 0.5); }
+
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; display: inline-block; }
+    .b-exc { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+    .b-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .b-off { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+
+    .hist-kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px; margin: 14px 0;
+    }
+    .h-kpi { background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+    .h-kpi .n { font-size: 1.6rem; font-weight: 800; color: #60a5fa; }
+    .h-kpi .t { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+
+    /* Modais */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
       display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
-    .modal-backdrop.open { display: flex; }
+    .modal-bg.open { display: flex; }
     .modal {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; max-width: 440px; width: 100%; padding: 20px;
+      background: var(--panel); border: 1px solid #475569;
+      border-radius: 12px; max-width: 490px; width: 100%; padding: 20px;
     }
-    .modal h3 { margin-bottom: 10px; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-
+    .modal h3 { margin-bottom: 12px; font-size: 1.05rem; }
+    .fg { margin-bottom: 11px; }
+    .chk { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; margin-top: 6px; }
+    .chk input { width: auto; }
+    .modal-ft { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>Escala de Motoristas - localStorage</h1>
-  <div class="header-actions">
-    <button class="btn btn-outline btn-sm" onclick="exportarBackup()">Exportar Backup</button>
-    <button class="btn btn-outline btn-sm" onclick="document.getElementById('fileBackup').click()">Importar Backup</button>
-    <input type="file" id="fileBackup" accept=".json" class="hidden" onchange="importarBackup(event)" />
-    <button class="btn btn-danger btn-sm" onclick="limparTudoLocalStorage()">Limpar Tudo</button>
+  <div class="brand">
+    <span>PADRÃO ATLÂNTICO • SÃO FRANCISCO DO CONDE / BA</span>
+    <h1>Painel Sincronizado: Frota &amp; Escala</h1>
+  </div>
+
+  <div class="nav-modes">
+    <button class="mode-btn active" id="nav-quadro" onclick="irModo('quadro')">Quadro Frota Interativo</button>
+    <button class="mode-btn" id="nav-escala" onclick="irModo('escala')">Escala com Barreiras</button>
+    <button class="mode-btn" id="nav-historico" onclick="irModo('historico')">Histórico &amp; Dias</button>
+    <button class="mode-btn" id="nav-motoristas" onclick="irModo('motoristas')">Motoristas</button>
+  </div>
+
+  <div class="toolbar">
+    <input type="date" id="dataOperacao" class="date-input" onchange="sincronizarDataGlobal()" title="Data ativa da escala e do quadro" />
+    <input type="text" id="buscaQuadro" class="search-input" placeholder="Buscar carro, motorista, rota..." oninput="renderizarTudo()" />
+    <button class="btn btn-primary btn-sm" onclick="abrirModalCarro()">+ Carro</button>
+    <button class="btn btn-success btn-sm" onclick="copiarWhatsApp()">WhatsApp</button>
+    <button class="btn btn-outline btn-sm" onclick="exportarJSON()">Backup</button>
+    <button class="btn btn-outline btn-sm" onclick="document.getElementById('impJson').click()">Importar</button>
+    <input type="file" id="impJson" accept=".json" class="hidden" onchange="importarJSON(event)" />
+    <button class="btn btn-warning btn-sm" onclick="restaurarPadrao()">Padrão Quadro</button>
   </div>
 </header>
 
-<div class="container">
-  <div class="main-tabs">
-    <button class="main-tab active" onclick="mudarAbaPrincipal('escala', this)">Painel de Escala</button>
-    <button class="main-tab" onclick="mudarAbaPrincipal('historico', this)">Histórico e Dias Escalados</button>
-    <button class="main-tab" onclick="mudarAbaPrincipal('motoristas', this)">Cadastro de Motoristas</button>
+<div class="wrap">
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi"><span class="lbl">Carros no Quadro</span><span class="val" id="kCarros">0</span></div>
+    <div class="kpi"><span class="lbl">Escalados na Data</span><span class="val" style="color:#34d399" id="kEscalados">0</span></div>
+    <div class="kpi"><span class="lbl">Escolar</span><span class="val" style="color:#60a5fa" id="kEscolar">0</span></div>
+    <div class="kpi"><span class="lbl">MDD / SFC</span><span class="val" style="color:#22d3ee" id="kMddSfc">0</span></div>
+    <div class="kpi"><span class="lbl">Rodoviário / Urbano</span><span class="val" style="color:#c084fc" id="kRodUrb">0</span></div>
+    <div class="kpi"><span class="lbl">Retenção</span><span class="val" style="color:#f87171" id="kRet">0</span></div>
   </div>
 
-  <!-- ABA 1: ESCALA POR SETOR -->
-  <section id="sec-escala">
-    <div class="sector-tabs">
-      <button class="sector-btn active" data-sector="Linha" onclick="selecionarSetor('Linha', this)">
-        Linha
-        <span class="count" id="cnt-Linha">0 ativo(s)</span>
-      </button>
-      <button class="sector-btn" data-sector="Escolar" onclick="selecionarSetor('Escolar', this)">
-        Escolar
-        <span class="count" id="cnt-Escolar">0 ativo(s)</span>
-      </button>
-      <button class="sector-btn" data-sector="Universitário" onclick="selecionarSetor('Universitário', this)">
-        Universitário
-        <span class="count" id="cnt-Universitário">0 ativo(s)</span>
-      </button>
-      <button class="sector-btn" data-sector="Especial" onclick="selecionarSetor('Especial', this)">
-        Especial
-        <span class="count" id="cnt-Especial">0 ativo(s)</span>
-      </button>
-    </div>
-
-    <div class="card">
-      <h2>
-        <span>Escalar Motorista - Setor: <strong id="tituloSetorAtual" style="color:#60a5fa">Linha</strong></span>
-        <button class="btn btn-success btn-sm" onclick="copiarWhatsApp()">Copiar Escala do Dia (WhatsApp)</button>
-      </h2>
-
-      <div class="barrier-box" id="barrierBox">
-        <div id="barrierText">
-          Barreira Ativa: Exibindo apenas motoristas ativos cadastrados no setor <strong id="lblSetorBarreira">Linha</strong>.
+  <!-- ===================================================== -->
+  <!-- MODO 1: QUADRO DA FROTA INTERATIVO (COM MOTORISTA)   -->
+  <!-- ===================================================== -->
+  <section id="view-quadro">
+    <div class="board-grid">
+      <!-- Coluna 1: Escolar -->
+      <div class="stack">
+        <div class="box">
+          <div class="box-hdr hdr-escolar">
+            <span>ESCOLAR</span>
+            <span id="cEscolar">0</span>
+          </div>
+          <div class="two-col" id="boxEscolar"></div>
         </div>
-        <button class="btn btn-warning btn-sm" id="btnToggleExcecao" onclick="alternarExcecao()">Liberar Exceção (Senha)</button>
       </div>
 
-      <form class="grid-form" onsubmit="salvarEscala(event)">
+      <!-- Coluna 2: MDD/SFC + Rodoviário + Urbano -->
+      <div class="stack">
+        <div class="box">
+          <div class="box-hdr hdr-mdd">
+            <span>MDD &amp; SFC</span>
+            <span id="cMddSfc">0</span>
+          </div>
+          <div class="two-col">
+            <div>
+              <div class="sub-title">MDD</div>
+              <div class="col-stack-items" id="boxMDD"></div>
+            </div>
+            <div>
+              <div class="sub-title">SFC</div>
+              <div class="col-stack-items" id="boxSFC"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-hdr hdr-rod">
+            <span>RODOVIÁRIO</span>
+            <span id="cRod">0</span>
+          </div>
+          <div class="two-col" id="boxRod"></div>
+        </div>
+
+        <div class="box">
+          <div class="box-hdr hdr-urb">
+            <span>URBANO (REGIÕES)</span>
+            <span id="cUrb">0</span>
+          </div>
+          <div class="two-col" id="boxUrb"></div>
+        </div>
+      </div>
+
+      <!-- Coluna 3: Retenção + Avisos + Tráfego -->
+      <div class="stack">
+        <div class="box">
+          <div class="box-hdr hdr-ret">
+            <span>RETENÇÃO</span>
+            <button class="btn btn-outline btn-sm" onclick="abrirModalRet()">+ Retenção</button>
+          </div>
+          <div class="one-col" id="boxRet"></div>
+        </div>
+
+        <div class="box">
+          <div class="box-hdr hdr-aviso">
+            <span>AVISOS — CARROS BRANCOS SEM PLOTAGEM</span>
+            <span id="cBrancos">0</span>
+          </div>
+          <div class="one-col">
+            <span style="font-size:0.78rem; color:var(--muted);">Clique em qualquer carro do quadro para marcar/desmarcar:</span>
+            <div class="chips-white" id="boxBrancos"></div>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-hdr hdr-traf">
+            <span>HORÁRIO DE FUNCIONAMENTO DO TRÁFEGO</span>
+            <button class="btn btn-outline btn-sm" onclick="editarTrafego()">Editar</button>
+          </div>
+          <div class="one-col" id="boxTraf"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== -->
+  <!-- MODO 2: ESCALA COM BARREIRAS POR SETOR                -->
+  <!-- ===================================================== -->
+  <section id="view-escala" class="hidden">
+    <div class="panel-card">
+      <h2>
+        <span>Lançamento de Escala Sincronizada — Setor: <strong id="lblSetorEsc" style="color:#60a5fa">Linha</strong></span>
+        <span style="font-size:0.82rem; color:var(--muted);">Ao salvar, o motorista já aparece no carro escolhido no Quadro Interativo</span>
+      </h2>
+
+      <div class="sector-bar">
+        <button class="sec-tab active" data-sec="Linha" onclick="escolherSetorEsc('Linha', this)">Linha</button>
+        <button class="sec-tab" data-sec="Escolar" onclick="escolherSetorEsc('Escolar', this)">Escolar</button>
+        <button class="sec-tab" data-sec="Universitário" onclick="escolherSetorEsc('Universitário', this)">Universitário</button>
+        <button class="sec-tab" data-sec="Especial" onclick="escolherSetorEsc('Especial', this)">Especial</button>
+      </div>
+
+      <div class="barrier-banner" id="bannerBarreira">
+        <div id="txtBarreira">Barreira Ativa: apenas motoristas ativos do setor <strong>Linha</strong>.</div>
+        <button class="btn btn-warning btn-sm" id="btnExc" onclick="toggleExcecao()">Liberar Exceção (Senha)</button>
+      </div>
+
+      <form class="form-grid" onsubmit="lancarEscalaForm(event)">
         <div>
-          <label>Data da Escala *</label>
-          <input type="date" id="escData" required onchange="renderizarEscalasDoDia()" />
+          <label>Data *</label>
+          <input type="date" id="fEscData" required onchange="sincronizarDataFromForm('fEscData')" />
         </div>
         <div>
           <label>Motorista *</label>
-          <select id="escMotorista" required></select>
+          <select id="fEscMotorista" required></select>
+        </div>
+        <div>
+          <label>Carro do Quadro (Sincronizado)</label>
+          <select id="fEscCarro"></select>
         </div>
         <div>
           <label>Turno *</label>
-          <select id="escTurno" required>
+          <select id="fEscTurno" required>
             <option value="Manhã">Manhã</option>
             <option value="Tarde">Tarde</option>
             <option value="Noite">Noite</option>
@@ -279,77 +456,58 @@
           </select>
         </div>
         <div>
-          <label>Carro / Prefixo</label>
-          <input type="text" id="escCarro" placeholder="Ex: 1045" />
+          <label>Rota / Região / Observação</label>
+          <input type="text" id="fEscRota" placeholder="Ex: Santa Elisa / R05" />
         </div>
         <div>
-          <label>Linha / Rota</label>
-          <input type="text" id="escRota" placeholder="Ex: R05 / Campus" />
-        </div>
-        <div>
-          <button type="submit" class="btn btn-primary" style="width:100%">Salvar na Escala</button>
+          <button type="submit" class="btn btn-primary" style="width:100%">Salvar e Vincular ao Carro</button>
         </div>
       </form>
-    </div>
 
-    <div class="card">
-      <h2>
-        <span>Escalados em <span id="lblDataLista">--/--/----</span> (Setor: <span id="lblSetorLista">Linha</span>)</span>
-        <span style="font-size:0.85rem; color:var(--muted)" id="totalEscaladosSetor">0 registro(s)</span>
-      </h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
+              <th>Data</th>
+              <th>Setor</th>
               <th>Motorista</th>
-              <th>Setor de Origem</th>
-              <th>Turno</th>
               <th>Carro</th>
-              <th>Linha / Rota</th>
+              <th>Turno</th>
+              <th>Rota</th>
               <th>Ação</th>
             </tr>
           </thead>
-          <tbody id="tbodyEscalasDia"></tbody>
+          <tbody id="tbodyEscalas"></tbody>
         </table>
       </div>
     </div>
   </section>
 
-  <!-- ABA 2: HISTÓRICO -->
-  <section id="sec-historico" class="hidden">
-    <div class="card">
-      <h2>Histórico Individual e Contagem de Dias</h2>
-      <div class="grid-form">
+  <!-- ===================================================== -->
+  <!-- MODO 3: HISTÓRICO & DIAS TRABALHADOS                  -->
+  <!-- ===================================================== -->
+  <section id="view-historico" class="hidden">
+    <div class="panel-card">
+      <h2>Histórico Individual e Contagem de Dias Escalados</h2>
+      <div class="form-grid">
         <div>
-          <label>Selecione o Motorista</label>
-          <select id="histMotorista" onchange="renderizarHistorico()"></select>
+          <label>Motorista</label>
+          <select id="hMot" onchange="renderizarHistorico()"></select>
         </div>
         <div>
-          <label>Filtrar por Mês</label>
-          <input type="month" id="histMes" onchange="renderizarHistorico()" />
+          <label>Mês (Opcional)</label>
+          <input type="month" id="hMes" onchange="renderizarHistorico()" />
         </div>
         <div>
-          <button class="btn btn-outline" onclick="document.getElementById('histMes').value=''; renderizarHistorico()">Mostrar Todos os Meses</button>
+          <button class="btn btn-outline" onclick="document.getElementById('hMes').value=''; renderizarHistorico()">Todos os Meses</button>
         </div>
       </div>
 
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="num" id="kpiDias">0</div>
-          <div class="lbl">Dias Escalados</div>
-        </div>
-        <div class="kpi">
-          <div class="num" id="kpiTotalEscalas">0</div>
-          <div class="lbl">Total de Lançamentos</div>
-        </div>
-        <div class="kpi">
-          <div class="num" id="kpiSetorOrigem" style="font-size:1.25rem">-</div>
-          <div class="lbl">Setor Fixo</div>
-        </div>
-        <div class="kpi">
-          <div class="num" id="kpiExcecoes" style="color:var(--warning)">0</div>
-          <div class="lbl">Exceções Autorizadas</div>
-        </div>
+      <div class="hist-kpis">
+        <div class="h-kpi"><div class="n" id="hDias">0</div><div class="t">Dias Escalados</div></div>
+        <div class="h-kpi"><div class="n" id="hQtd">0</div><div class="t">Total de Registros</div></div>
+        <div class="h-kpi"><div class="n" id="hSetor" style="font-size:1.2rem">-</div><div class="t">Setor Fixo</div></div>
+        <div class="h-kpi"><div class="n" id="hExc" style="color:#f59e0b">0</div><div class="t">Exceções</div></div>
       </div>
 
       <div class="table-wrap">
@@ -357,10 +515,10 @@
           <thead>
             <tr>
               <th>Data</th>
-              <th>Setor Escalado</th>
-              <th>Turno</th>
+              <th>Setor Escala</th>
               <th>Carro</th>
-              <th>Linha / Rota</th>
+              <th>Turno</th>
+              <th>Rota</th>
               <th>Tipo</th>
             </tr>
           </thead>
@@ -370,27 +528,29 @@
     </div>
   </section>
 
-  <!-- ABA 3: CADASTRO -->
-  <section id="sec-motoristas" class="hidden">
-    <div class="card">
-      <h2 id="formMotTitulo">Cadastrar Motorista</h2>
-      <form class="grid-form" onsubmit="salvarMotorista(event)">
-        <input type="hidden" id="motId" />
+  <!-- ===================================================== -->
+  <!-- MODO 4: CADASTRO DE MOTORISTAS                        -->
+  <!-- ===================================================== -->
+  <section id="view-motoristas" class="hidden">
+    <div class="panel-card">
+      <h2 id="titFormMot">Cadastrar Motorista</h2>
+      <form class="form-grid" onsubmit="salvarMotorista(event)">
+        <input type="hidden" id="mId" />
         <div>
           <label>Nome Completo *</label>
-          <input type="text" id="motNome" required placeholder="Ex: Carlos Souza" />
+          <input type="text" id="mNome" required placeholder="Ex: Edvaldo" />
         </div>
         <div>
           <label>Matrícula</label>
-          <input type="text" id="motMatricula" placeholder="Ex: 102" />
+          <input type="text" id="mMat" placeholder="Ex: 204" />
         </div>
         <div>
           <label>Telefone</label>
-          <input type="text" id="motTelefone" placeholder="(71) 99999-9999" />
+          <input type="text" id="mTel" placeholder="(71) 99999-9999" />
         </div>
         <div>
-          <label>Setor Fixo *</label>
-          <select id="motSetor" required>
+          <label>Setor Fixo (Barreira) *</label>
+          <select id="mSetor" required>
             <option value="Linha">Linha</option>
             <option value="Escolar">Escolar</option>
             <option value="Universitário">Universitário</option>
@@ -399,31 +559,19 @@
         </div>
         <div>
           <label>Status *</label>
-          <select id="motStatus" required>
+          <select id="mStatus" required>
             <option value="Ativo">Ativo</option>
             <option value="Férias">Férias</option>
             <option value="Afastado">Afastado</option>
             <option value="Inativo">Inativo</option>
           </select>
         </div>
-        <div style="display:flex; gap:8px;">
+        <div style="display:flex; gap:6px;">
           <button type="submit" class="btn btn-primary" style="flex:1">Salvar</button>
-          <button type="button" class="btn btn-outline hidden" id="btnCancelarEdicao" onclick="limparFormMotorista()">Cancelar</button>
+          <button type="button" class="btn btn-outline hidden" id="btnCancMot" onclick="limparFormMot()">Cancelar</button>
         </div>
       </form>
-    </div>
 
-    <div class="card">
-      <h2>
-        <span>Motoristas Cadastrados (<span id="totalMotCount">0</span>)</span>
-        <select id="filtroSetorMot" style="width:auto;" onchange="renderizarMotoristas()">
-          <option value="TODOS">Todos os Setores</option>
-          <option value="Linha">Linha</option>
-          <option value="Escolar">Escolar</option>
-          <option value="Universitário">Universitário</option>
-          <option value="Especial">Especial</option>
-        </select>
-      </h2>
       <div class="table-wrap">
         <table>
           <thead>
@@ -443,460 +591,894 @@
   </section>
 </div>
 
-<!-- MODAL DE SENHA -->
-<div class="modal-backdrop" id="modalSenha">
+<!-- MODAL INTERATIVO DO CARRO (EDITA DADOS + ESCALA MOTORISTA NA DATA) -->
+<div class="modal-bg" id="modalCarro">
   <div class="modal">
-    <h3>Senha para Exceção de Setor</h3>
-    <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
-      Digite a senha para liberar motoristas de outros setores nesta escala:
+    <h3 id="mcTitulo">Painel do Carro</h3>
+    <input type="hidden" id="mcId" />
+    <div class="fg">
+      <label>Prefixo do Carro *</label>
+      <input type="text" id="mcPrefixo" />
+    </div>
+    <div class="fg">
+      <label>Setor do Quadro *</label>
+      <select id="mcSetor">
+        <option value="ESCOLAR">ESCOLAR</option>
+        <option value="MDD">MDD</option>
+        <option value="SFC">SFC</option>
+        <option value="RODOVIARIO">RODOVIÁRIO</option>
+        <option value="URBANO">URBANO</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label>Região / Linha / Referência do Quadro *</label>
+      <input type="text" id="mcRegiao" />
+    </div>
+    <div class="fg">
+      <label>Motorista Escalado na Data Selecionada (Sincroniza com Escala &amp; Histórico)</label>
+      <select id="mcMotorista"></select>
+    </div>
+    <div class="fg">
+      <label>Turno na Escala</label>
+      <select id="mcTurno">
+        <option value="Manhã">Manhã</option>
+        <option value="Tarde">Tarde</option>
+        <option value="Noite">Noite</option>
+        <option value="Integral">Integral</option>
+        <option value="Madrugada">Madrugada</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label>Status do Carro</label>
+      <select id="mcStatus">
+        <option value="OPERANDO">Operando Normal</option>
+        <option value="RETIDO">RETIDO</option>
+        <option value="RESERVA">RESERVA</option>
+      </select>
+    </div>
+    <label class="chk">
+      <input type="checkbox" id="mcBranco" />
+      <span>Carro branco sem plotagem</span>
+    </label>
+    <div class="modal-ft">
+      <button class="btn btn-danger" id="btnExcCarro" onclick="excluirCarro()">Excluir Carro</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline" onclick="fecharModal('modalCarro')">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvarCarroModal()">Salvar &amp; Sincronizar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RETENÇÃO -->
+<div class="modal-bg" id="modalRet">
+  <div class="modal">
+    <h3>Retenção / Manutenção</h3>
+    <input type="hidden" id="rId" />
+    <div class="fg">
+      <label>Prefixo *</label>
+      <input type="text" id="rPrefixo" />
+    </div>
+    <div class="fg">
+      <label>Motivo *</label>
+      <input type="text" id="rMotivo" />
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-danger" id="btnExcRet" onclick="excluirRet()">Remover</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline" onclick="fecharModal('modalRet')">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvarRet()">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SENHA EXCEÇÃO -->
+<div class="modal-bg" id="modalSenha">
+  <div class="modal">
+    <h3>Senha de Exceção de Setor</h3>
+    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
+      Digite a senha para liberar motoristas de outros setores no lançamento da escala:
     </p>
-    <label>Senha</label>
-    <input type="password" id="inputSenhaExcecao" placeholder="Digite a senha..." />
-    <div class="modal-actions">
-      <button class="btn btn-outline" onclick="fecharModalSenha()">Cancelar</button>
-      <button class="btn btn-warning" onclick="confirmarSenhaExcecao()">Confirmar</button>
+    <div class="fg">
+      <label>Senha</label>
+      <input type="password" id="inpSenha" placeholder="Senha padrão: 1234" />
+    </div>
+    <div class="modal-ft">
+      <span></span>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline" onclick="fecharModal('modalSenha')">Cancelar</button>
+        <button class="btn btn-warning" onclick="confirmarSenha()">Liberar</button>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
-  const SENHA_EXCECAO = "1234"; // Altere aqui se quiser outra senha
-  const KEY_MOTORISTAS = "local_escala_motoristas_v1";
-  const KEY_ESCALAS = "local_escala_registros_v1";
+  const SENHA_EXCECAO = "1234";
+  const STORAGE_KEY = "atlantico_painel_sincronizado_sfc_v1";
 
-  let dbMotoristas = JSON.parse(localStorage.getItem(KEY_MOTORISTAS) || "[]");
-  let dbEscalas = JSON.parse(localStorage.getItem(KEY_ESCALAS) || "[]");
-  let setorAtual = "Linha";
-  let excecaoLiberada = false;
+  const PADRAO_INICIAL = {
+    carros: [
+      // ESCOLAR
+      { id: "e1", setor: "ESCOLAR", prefixo: "6125", detalhe: "RETIDO", status: "RETIDO", branco: true },
+      { id: "e2", setor: "ESCOLAR", prefixo: "6126", detalhe: "ADALMIR", status: "OPERANDO", branco: false },
+      { id: "e3", setor: "ESCOLAR", prefixo: "881325", detalhe: "ALEXANDRE", status: "OPERANDO", branco: false },
+      { id: "e4", setor: "ESCOLAR", prefixo: "881458", detalhe: "LARISSA", status: "OPERANDO", branco: true },
+      { id: "e5", setor: "ESCOLAR", prefixo: "881463", detalhe: "RETIDO", status: "RETIDO", branco: false },
+      { id: "e6", setor: "ESCOLAR", prefixo: "881329", detalhe: "DEYVISON", status: "OPERANDO", branco: false },
+      { id: "e7", setor: "ESCOLAR", prefixo: "881331", detalhe: "RETIDO", status: "RETIDO", branco: false },
+      { id: "e8", setor: "ESCOLAR", prefixo: "881175", detalhe: "DEILSON", status: "OPERANDO", branco: true },
+      { id: "e9", setor: "ESCOLAR", prefixo: "881177", detalhe: "RETIDO", status: "RETIDO", branco: true },
+      { id: "e10", setor: "ESCOLAR", prefixo: "881014", detalhe: "LEANDRO", status: "OPERANDO", branco: false },
+      { id: "e11", setor: "ESCOLAR", prefixo: "881258", detalhe: "MARLON", status: "OPERANDO", branco: false },
+      { id: "e12", setor: "ESCOLAR", prefixo: "880909", detalhe: "BARBOSA / FABIO", status: "OPERANDO", branco: false },
+      { id: "e13", setor: "ESCOLAR", prefixo: "881179", detalhe: "DEIVISON B.", status: "OPERANDO", branco: true },
+      { id: "e14", setor: "ESCOLAR", prefixo: "881181", detalhe: "EMANUEL", status: "OPERANDO", branco: false },
+      { id: "e15", setor: "ESCOLAR", prefixo: "881802", detalhe: "JAILTON", status: "OPERANDO", branco: false },
+      { id: "e16", setor: "ESCOLAR", prefixo: "881262", detalhe: "P. ALVES", status: "OPERANDO", branco: false },
+      { id: "e17", setor: "ESCOLAR", prefixo: "881184", detalhe: "POLIDIESEL", status: "RETIDO", branco: false },
+      { id: "e18", setor: "ESCOLAR", prefixo: "881558", detalhe: "ELCSON", status: "OPERANDO", branco: false },
+      { id: "e19", setor: "ESCOLAR", prefixo: "881326", detalhe: "J. CARLOS", status: "OPERANDO", branco: false },
+      { id: "e20", setor: "ESCOLAR", prefixo: "881327", detalhe: "LEOMAR", status: "OPERANDO", branco: false },
+      { id: "e21", setor: "ESCOLAR", prefixo: "881328", detalhe: "ROBERTO", status: "OPERANDO", branco: false },
+      { id: "e22", setor: "ESCOLAR", prefixo: "881260", detalhe: "SAMUEL", status: "OPERANDO", branco: false },
+      { id: "e23", setor: "ESCOLAR", prefixo: "881466", detalhe: "ADEMAR", status: "OPERANDO", branco: false },
+      { id: "e24", setor: "ESCOLAR", prefixo: "881330", detalhe: "MOACIR", status: "OPERANDO", branco: true },
+      { id: "e25", setor: "ESCOLAR", prefixo: "881573", detalhe: "SILVIO", status: "OPERANDO", branco: false },
+      { id: "e26", setor: "ESCOLAR", prefixo: "881574", detalhe: "FRANCISCO OTÁVIO", status: "OPERANDO", branco: false },
+      { id: "e27", setor: "ESCOLAR", prefixo: "880902", detalhe: "RENAN", status: "OPERANDO", branco: false },
+      { id: "e28", setor: "ESCOLAR", prefixo: "881255", detalhe: "LIBINI", status: "OPERANDO", branco: false },
+      { id: "e29", setor: "ESCOLAR", prefixo: "880906", detalhe: "JOILSON", status: "OPERANDO", branco: false },
+      { id: "e30", setor: "ESCOLAR", prefixo: "881257", detalhe: "JOÃO VITOR", status: "OPERANDO", branco: false },
+      { id: "e31", setor: "ESCOLAR", prefixo: "881460", detalhe: "CARLOS", status: "OPERANDO", branco: false },
+      { id: "e32", setor: "ESCOLAR", prefixo: "881801", detalhe: "ROQUE", status: "OPERANDO", branco: false },
+      { id: "e33", setor: "ESCOLAR", prefixo: "881182", detalhe: "EDENILTON", status: "OPERANDO", branco: true },
+      { id: "e34", setor: "ESCOLAR", prefixo: "881263", detalhe: "RESERVA", status: "RESERVA", branco: false },
+      { id: "e35", setor: "ESCOLAR", prefixo: "881185", detalhe: "ELMO", status: "OPERANDO", branco: false },
+      { id: "e36", setor: "ESCOLAR", prefixo: "881714", detalhe: "L. FERNANDO", status: "OPERANDO", branco: false },
+      { id: "e37", setor: "ESCOLAR", prefixo: "881124", detalhe: "A. MARCOS", status: "OPERANDO", branco: false },
+      { id: "e38", setor: "ESCOLAR", prefixo: "1161", detalhe: "CRISTIANO", status: "OPERANDO", branco: false },
+      { id: "e39", setor: "ESCOLAR", prefixo: "881232", detalhe: "RENATO", status: "OPERANDO", branco: false },
+      { id: "e40", setor: "ESCOLAR", prefixo: "881454", detalhe: "L. HENRIQUE", status: "OPERANDO", branco: false },
+      { id: "e41", setor: "ESCOLAR", prefixo: "881180", detalhe: "ALEANDRO", status: "OPERANDO", branco: false },
 
-  window.addEventListener("DOMContentLoaded", () => {
-    const hoje = new Date().toISOString().split("T")[0];
-    document.getElementById("escData").value = hoje;
-    document.getElementById("histMes").value = hoje.slice(0, 7);
-    atualizarTudo();
-  });
+      // MDD
+      { id: "m1", setor: "MDD", prefixo: "882403", detalhe: "PARALELA", status: "OPERANDO", branco: false },
+      { id: "m2", setor: "MDD", prefixo: "882402", detalhe: "PARALELA", status: "OPERANDO", branco: false },
+      { id: "m3", setor: "MDD", prefixo: "882569", detalhe: "COMÉRCIO", status: "OPERANDO", branco: false },
+      { id: "m4", setor: "MDD", prefixo: "882568", detalhe: "PARALELA", status: "OPERANDO", branco: false },
+      { id: "m5", setor: "MDD", prefixo: "881248", detalhe: "CURSO TÉCNICO", status: "OPERANDO", branco: false },
 
-  function salvarLocalStorage() {
-    localStorage.setItem(KEY_MOTORISTAS, JSON.stringify(dbMotoristas));
-    localStorage.setItem(KEY_ESCALAS, JSON.stringify(dbEscalas));
+      // SFC
+      { id: "s1", setor: "SFC", prefixo: "881251", detalhe: "PARALELA", status: "OPERANDO", branco: false },
+      { id: "s2", setor: "SFC", prefixo: "881903", detalhe: "CENTRO", status: "OPERANDO", branco: false },
+      { id: "s3", setor: "SFC", prefixo: "881254", detalhe: "CENTRO / PARALELA", status: "OPERANDO", branco: false },
+      { id: "s4", setor: "SFC", prefixo: "882208", detalhe: "PARALELA", status: "OPERANDO", branco: false },
+      { id: "s5", setor: "SFC", prefixo: "881249", detalhe: "PARALELA (LAURO) DISTRITO", status: "OPERANDO", branco: false },
+
+      // RODOVIÁRIO
+      { id: "r1", setor: "RODOVIARIO", prefixo: "881903", detalhe: "GEOVANDO / EDVALDO", status: "OPERANDO", branco: false },
+      { id: "r2", setor: "RODOVIARIO", prefixo: "881908", detalhe: "RESERVA", status: "RESERVA", branco: false },
+      { id: "r3", setor: "RODOVIARIO", prefixo: "881911", detalhe: "LUÍS", status: "OPERANDO", branco: false },
+      { id: "r4", setor: "RODOVIARIO", prefixo: "881248", detalhe: "RICARDO", status: "OPERANDO", branco: false },
+      { id: "r5", setor: "RODOVIARIO", prefixo: "882208", detalhe: "HENRIQUE / DÉCIO", status: "OPERANDO", branco: false },
+      { id: "r6", setor: "RODOVIARIO", prefixo: "881249", detalhe: "IVANILDO", status: "OPERANDO", branco: false },
+      { id: "r7", setor: "RODOVIARIO", prefixo: "881251", detalhe: "MÁRIO", status: "OPERANDO", branco: false },
+      { id: "r8", setor: "RODOVIARIO", prefixo: "881252", detalhe: "RESERVA", status: "RESERVA", branco: false },
+      { id: "r9", setor: "RODOVIARIO", prefixo: "881254", detalhe: "PEDRO", status: "OPERANDO", branco: false },
+      { id: "r10", setor: "RODOVIARIO", prefixo: "881906", detalhe: "FRAGA", status: "OPERANDO", branco: false },
+
+      // URBANO (REGIÕES)
+      { id: "u1", setor: "URBANO", prefixo: "8824148", detalhe: "SANTA ELISA", status: "OPERANDO", branco: false },
+      { id: "u2", setor: "URBANO", prefixo: "8824149", detalhe: "JABEQUARA", status: "OPERANDO", branco: false },
+      { id: "u3", setor: "URBANO", prefixo: "8824150", detalhe: "COROADO", status: "OPERANDO", branco: false },
+      { id: "u4", setor: "URBANO", prefixo: "8824151", detalhe: "FERROLHO", status: "OPERANDO", branco: false },
+      { id: "u5", setor: "URBANO", prefixo: "8824153", detalhe: "SANTO ESTEVÃO", status: "OPERANDO", branco: false },
+      { id: "u6", setor: "URBANO", prefixo: "8824154", detalhe: "ROSEIRA", status: "OPERANDO", branco: false },
+      { id: "u7", setor: "URBANO", prefixo: "8824155", detalhe: "FERROLHO", status: "OPERANDO", branco: false },
+      { id: "u8", setor: "URBANO", prefixo: "8824156", detalhe: "CURUPEBA", status: "OPERANDO", branco: false },
+      { id: "u9", setor: "URBANO", prefixo: "8824147", detalhe: "SANTO ESTEVÃO", status: "OPERANDO", branco: false }
+    ],
+    retencao: [
+      { id: "ret1", prefixo: "881463", motivo: "REPARO DE DIFERENCIAL" },
+      { id: "ret2", prefixo: "6125", motivo: "REFORMA GERAL E PINTURA" },
+      { id: "ret3", prefixo: "881331", motivo: "SERVIÇO DE LANTERNAGEM / CHAPARIA" },
+      { id: "ret4", prefixo: "881903", motivo: "BOMBA DE DIREÇÃO / HIDRÁULICA" }
+    ],
+    trafego: [
+      { nome: "CARLOS", horario: "06:00h - 14:20h" },
+      { nome: "JOSÉ", horario: "07:00h - 15:20h" },
+      { nome: "FLÁVIA", horario: "13:00h - 20:20h" }
+    ],
+    motoristas: [
+      { id: "mot_1", nome: "Adalmir", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "mot_2", nome: "Alexandre", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "mot_3", nome: "Larissa", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "mot_4", nome: "Deyvison", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "mot_5", nome: "Deilson", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "mot_6", nome: "Leandro", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "mot_7", nome: "Marlon", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "mot_8", nome: "Samuel", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "mot_9", nome: "Ademar", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "mot_10", nome: "Moacir", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "mot_11", nome: "Geovando", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "mot_12", nome: "Edvaldo", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "mot_13", nome: "Luís", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "mot_14", nome: "Ricardo", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "mot_15", nome: "Henrique", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "mot_16", nome: "Décio", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "mot_17", nome: "Ivanildo", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "mot_18", nome: "Mário", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "mot_19", nome: "Pedro", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "mot_20", nome: "Fraga", matricula: "", telefone: "", setor: "Linha", status: "Ativo" }
+    ],
+    escalas: []
+  };
+
+  let db = carregarDB();
+  let setorEscAtual = "Linha";
+  let excecaoAtiva = false;
+
+  function carregarDB() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed.carros && parsed.motoristas && parsed.escalas) return parsed;
+      } catch (e) {}
+    }
+    return JSON.parse(JSON.stringify(PADRAO_INICIAL));
   }
 
-  function atualizarTudo() {
-    salvarLocalStorage();
-    atualizarContadoresSetores();
-    atualizarSelectMotoristasEscala();
-    renderizarEscalasDoDia();
+  function salvarDB() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    renderizarTudo();
+  }
+
+  function restaurarPadrao() {
+    if (!confirm("Restaurar os dados iniciais do quadro de São Francisco do Conde / BA?")) return;
+    db = JSON.parse(JSON.stringify(PADRAO_INICIAL));
+    const hoje = new Date().toISOString().slice(0, 10);
+    document.getElementById("dataOperacao").value = hoje;
+    document.getElementById("fEscData").value = hoje;
+    salvarDB();
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const hoje = new Date().toISOString().slice(0, 10);
+    document.getElementById("dataOperacao").value = hoje;
+    document.getElementById("fEscData").value = hoje;
+    document.getElementById("hMes").value = hoje.slice(0, 7);
+    renderizarTudo();
+  });
+
+  function irModo(modo) {
+    ["quadro", "escala", "historico", "motoristas"].forEach(m => {
+      document.getElementById("view-" + m).classList.toggle("hidden", m !== modo);
+      document.getElementById("nav-" + m).classList.toggle("active", m === modo);
+    });
+    if (modo === "historico") renderizarHistorico();
+  }
+
+  function sincronizarDataGlobal() {
+    document.getElementById("fEscData").value = document.getElementById("dataOperacao").value;
+    renderizarTudo();
+  }
+
+  function sincronizarDataFromForm(id) {
+    document.getElementById("dataOperacao").value = document.getElementById(id).value;
+    renderizarTudo();
+  }
+
+  function dataAtiva() {
+    return document.getElementById("dataOperacao").value || new Date().toISOString().slice(0, 10);
+  }
+
+  function mapSetorQuadroParaEscala(setorQuadro) {
+    if (setorQuadro === "ESCOLAR") return "Escolar";
+    return "Linha";
+  }
+
+  function escalasDaData(dt) {
+    return db.escalas.filter(e => e.data === dt);
+  }
+
+  function escalaDoCarroNaData(carro, dt) {
+    return db.escalas.find(e => e.data === dt && (e.carroId === carro.id || e.prefixo === carro.prefixo));
+  }
+
+  // =========================================================
+  // RENDERIZAÇÃO PRINCIPAL (QUADRO + ESCALA + HISTÓRICO + MOT)
+  // =========================================================
+  function renderizarTudo() {
+    const dt = dataAtiva();
+    const termo = document.getElementById("buscaQuadro").value.trim().toLowerCase();
+    const escDia = escalasDaData(dt);
+
+    const bateBusca = (c) => {
+      if (!termo) return true;
+      const esc = escalaDoCarroNaData(c, dt);
+      const nomeMot = esc ? esc.motoristaNome.toLowerCase() : "";
+      return c.prefixo.toLowerCase().includes(termo) ||
+             c.detalhe.toLowerCase().includes(termo) ||
+             nomeMot.includes(termo);
+    };
+
+    const makeCarCard = (c) => {
+      const esc = escalaDoCarroNaData(c, dt);
+      const cls = [
+        "car-card",
+        c.status === "RETIDO" ? "retido" : "",
+        c.status === "RESERVA" ? "reserva" : "",
+        esc ? "escalado" : ""
+      ].filter(Boolean).join(" ");
+
+      const driverHtml = esc
+        ? `<span class="driver-active">Mot: ${esc.motoristaNome} (${esc.turno})</span>`
+        : `<span class="driver-none">Sem motorista na escala (${formatarBR(dt)})</span>`;
+
+      return `
+        <div class="${cls}" onclick="abrirModalCarro('${c.id}')" title="Clique para escalar motorista ou editar carro">
+          <div class="car-top">
+            <span class="car-prefix">${c.prefixo}</span>
+            ${c.branco ? `<span class="tag-white">BRANCO</span>` : ""}
+          </div>
+          <div class="car-regiao">${c.detalhe}</div>
+          <div class="car-driver-row">${driverHtml}</div>
+        </div>
+      `;
+    };
+
+    // Escolar
+    const escList = db.carros.filter(c => c.setor === "ESCOLAR" && bateBusca(c));
+    const midEsc = Math.ceil(escList.length / 2);
+    document.getElementById("boxEscolar").innerHTML = `
+      <div class="col-stack-items">${escList.slice(0, midEsc).map(makeCarCard).join("")}</div>
+      <div class="col-stack-items">${escList.slice(midEsc).map(makeCarCard).join("")}</div>
+    `;
+    document.getElementById("cEscolar").textContent = escList.length;
+
+    // MDD & SFC
+    const mddList = db.carros.filter(c => c.setor === "MDD" && bateBusca(c));
+    const sfcList = db.carros.filter(c => c.setor === "SFC" && bateBusca(c));
+    document.getElementById("boxMDD").innerHTML = mddList.map(makeCarCard).join("");
+    document.getElementById("boxSFC").innerHTML = sfcList.map(makeCarCard).join("");
+    document.getElementById("cMddSfc").textContent = mddList.length + sfcList.length;
+
+    // Rodoviário
+    const rodList = db.carros.filter(c => c.setor === "RODOVIARIO" && bateBusca(c));
+    const midRod = Math.ceil(rodList.length / 2);
+    document.getElementById("boxRod").innerHTML = `
+      <div class="col-stack-items">${rodList.slice(0, midRod).map(makeCarCard).join("")}</div>
+      <div class="col-stack-items">${rodList.slice(midRod).map(makeCarCard).join("")}</div>
+    `;
+    document.getElementById("cRod").textContent = rodList.length;
+
+    // Urbano
+    const urbList = db.carros.filter(c => c.setor === "URBANO" && bateBusca(c));
+    const midUrb = Math.ceil(urbList.length / 2);
+    document.getElementById("boxUrb").innerHTML = `
+      <div class="col-stack-items">${urbList.slice(0, midUrb).map(makeCarCard).join("")}</div>
+      <div class="col-stack-items">${urbList.slice(midUrb).map(makeCarCard).join("")}</div>
+    `;
+    document.getElementById("cUrb").textContent = urbList.length;
+
+    // Retenção
+    const retList = db.retencao.filter(r =>
+      !termo || r.prefixo.toLowerCase().includes(termo) || r.motivo.toLowerCase().includes(termo)
+    );
+    document.getElementById("boxRet").innerHTML = retList.length
+      ? retList.map(r => `
+          <div class="ret-card" onclick="abrirModalRet('${r.id}')">
+            <span class="p">${r.prefixo}</span>
+            <span class="m">${r.motivo}</span>
+          </div>
+        `).join("")
+      : `<div style="color:var(--muted); font-size:0.82rem; text-align:center;">Sem retenções.</div>`;
+
+    // Carros brancos
+    const brancos = [...new Set(db.carros.filter(c => c.branco).map(c => c.prefixo))];
+    document.getElementById("cBrancos").textContent = brancos.length;
+    document.getElementById("boxBrancos").innerHTML = brancos.map(p => `<span class="chip-w">${p}</span>`).join("");
+
+    // Tráfego
+    document.getElementById("boxTraf").innerHTML = db.trafego.map(t => `
+      <div class="traf-item"><strong>${t.nome}</strong><span style="color:#93c5fd; font-weight:700;">${t.horario}</span></div>
+    `).join("");
+
+    // KPIs
+    document.getElementById("kCarros").textContent = db.carros.length;
+    document.getElementById("kEscalados").textContent = escDia.length;
+    document.getElementById("kEscolar").textContent = db.carros.filter(c => c.setor === "ESCOLAR").length;
+    document.getElementById("kMddSfc").textContent = db.carros.filter(c => c.setor === "MDD" || c.setor === "SFC").length;
+    document.getElementById("kRodUrb").textContent = db.carros.filter(c => c.setor === "RODOVIARIO" || c.setor === "URBANO").length;
+    document.getElementById("kRet").textContent = db.retencao.length;
+
+    // Atualizar abas de Escala, Histórico e Motoristas
+    renderizarFormularioEscala();
+    renderizarTabelaEscalas();
     renderizarMotoristas();
-    atualizarSelectHistorico();
+    renderizarSelectHistorico();
     renderizarHistorico();
   }
 
-  function mudarAbaPrincipal(aba, btn) {
-    document.querySelectorAll(".main-tab").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
+  // =========================================================
+  // MODAL DO CARRO (SINCRONIZA COM ESCALA DO DIA)
+  // =========================================================
+  function abrirModalCarro(id = "") {
+    const dt = dataAtiva();
+    document.getElementById("mcId").value = "";
+    document.getElementById("mcPrefixo").value = "";
+    document.getElementById("mcSetor").value = "URBANO";
+    document.getElementById("mcRegiao").value = "";
+    document.getElementById("mcTurno").value = "Manhã";
+    document.getElementById("mcStatus").value = "OPERANDO";
+    document.getElementById("mcBranco").checked = false;
+    document.getElementById("btnExcCarro").classList.add("hidden");
 
-    document.getElementById("sec-escala").classList.add("hidden");
-    document.getElementById("sec-historico").classList.add("hidden");
-    document.getElementById("sec-motoristas").classList.add("hidden");
-    document.getElementById("sec-" + aba).classList.remove("hidden");
+    const ativos = db.motoristas.filter(m => m.status === "Ativo").sort((a, b) => a.nome.localeCompare(b.nome));
+    const selMot = document.getElementById("mcMotorista");
+    selMot.innerHTML = `<option value="">-- Sem motorista nesta data --</option>` +
+      ativos.map(m => `<option value="${m.id}">${m.nome} (${m.setor})</option>`).join("");
 
-    if (aba === "historico") renderizarHistorico();
+    if (id) {
+      const c = db.carros.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById("mcTitulo").textContent = `Carro ${c.prefixo} — ${formatarBR(dt)}`;
+      document.getElementById("mcId").value = c.id;
+      document.getElementById("mcPrefixo").value = c.prefixo;
+      document.getElementById("mcSetor").value = c.setor;
+      document.getElementById("mcRegiao").value = c.detalhe;
+      document.getElementById("mcStatus").value = c.status;
+      document.getElementById("mcBranco").checked = !!c.branco;
+      document.getElementById("btnExcCarro").classList.remove("hidden");
+
+      const escAtual = escalaDoCarroNaData(c, dt);
+      if (escAtual) {
+        selMot.value = escAtual.motoristaId;
+        document.getElementById("mcTurno").value = escAtual.turno || "Manhã";
+      }
+    } else {
+      document.getElementById("mcTitulo").textContent = "Novo Carro no Quadro";
+    }
+
+    document.getElementById("modalCarro").classList.add("open");
   }
 
-  function selecionarSetor(setor, btn) {
-    setorAtual = setor;
-    excecaoLiberada = false;
-    atualizarVisualBarreira();
+  function salvarCarroModal() {
+    const dt = dataAtiva();
+    const id = document.getElementById("mcId").value;
+    const prefixo = document.getElementById("mcPrefixo").value.trim().toUpperCase();
+    const setor = document.getElementById("mcSetor").value;
+    const detalhe = document.getElementById("mcRegiao").value.trim().toUpperCase();
+    const status = document.getElementById("mcStatus").value;
+    const branco = document.getElementById("mcBranco").checked;
+    const motId = document.getElementById("mcMotorista").value;
+    const turno = document.getElementById("mcTurno").value;
 
-    document.querySelectorAll(".sector-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
+    if (!prefixo || !detalhe) return alert("Preencha o prefixo e a região/referência.");
 
-    document.getElementById("tituloSetorAtual").textContent = setor;
-    document.getElementById("lblSetorBarreira").textContent = setor;
-    document.getElementById("lblSetorLista").textContent = setor;
+    const carroIdFinal = id || ("c_" + Date.now());
+    if (id) {
+      const idx = db.carros.findIndex(x => x.id === id);
+      if (idx !== -1) db.carros[idx] = { id, setor, prefixo, detalhe, status, branco };
+    } else {
+      db.carros.push({ id: carroIdFinal, setor, prefixo, detalhe, status, branco });
+    }
 
-    atualizarSelectMotoristasEscala();
-    renderizarEscalasDoDia();
+    // Sincronizar escala do motorista na data ativa
+    db.escalas = db.escalas.filter(e => !(e.data === dt && (e.carroId === carroIdFinal || e.prefixo === prefixo)));
+
+    if (motId) {
+      const mot = db.motoristas.find(m => m.id === motId);
+      if (mot) {
+        // Remove outra escala do mesmo motorista na mesma data para evitar duplicidade
+        db.escalas = db.escalas.filter(e => !(e.data === dt && e.motoristaId === mot.id));
+        const setorEsc = mapSetorQuadroParaEscala(setor);
+        db.escalas.push({
+          id: "esc_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+          data: dt,
+          setorEscala: setorEsc,
+          motoristaId: mot.id,
+          motoristaNome: mot.nome,
+          setorOrigem: mot.setor,
+          carroId: carroIdFinal,
+          prefixo,
+          turno,
+          rota: detalhe,
+          excecao: mot.setor !== setorEsc
+        });
+      }
+    }
+
+    fecharModal("modalCarro");
+    salvarDB();
   }
 
-  function alternarExcecao() {
-    if (excecaoLiberada) {
-      excecaoLiberada = false;
-      atualizarVisualBarreira();
-      atualizarSelectMotoristasEscala();
+  function excluirCarro() {
+    const id = document.getElementById("mcId").value;
+    if (!confirm("Excluir este carro do quadro?")) return;
+    db.carros = db.carros.filter(x => x.id !== id);
+    fecharModal("modalCarro");
+    salvarDB();
+  }
+
+  // =========================================================
+  // ESCALA COM BARREIRAS + SENHA
+  // =========================================================
+  function escolherSetorEsc(setor, btn) {
+    setorEscAtual = setor;
+    excecaoAtiva = false;
+    document.querySelectorAll(".sec-tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("lblSetorEsc").textContent = setor;
+    renderizarFormularioEscala();
+  }
+
+  function toggleExcecao() {
+    if (excecaoAtiva) {
+      excecaoAtiva = false;
+      renderizarFormularioEscala();
       return;
     }
-    document.getElementById("inputSenhaExcecao").value = "";
+    document.getElementById("inpSenha").value = "";
     document.getElementById("modalSenha").classList.add("open");
-    setTimeout(() => document.getElementById("inputSenhaExcecao").focus(), 80);
+    setTimeout(() => document.getElementById("inpSenha").focus(), 80);
   }
 
-  function fecharModalSenha() {
-    document.getElementById("modalSenha").classList.remove("open");
-  }
-
-  function confirmarSenhaExcecao() {
-    const senha = document.getElementById("inputSenhaExcecao").value;
-    if (senha !== SENHA_EXCECAO) {
-      alert("Senha incorreta!");
-      return;
+  function confirmarSenha() {
+    if (document.getElementById("inpSenha").value !== SENHA_EXCECAO) {
+      return alert("Senha incorreta!");
     }
-    excecaoLiberada = true;
-    fecharModalSenha();
-    atualizarVisualBarreira();
-    atualizarSelectMotoristasEscala();
+    excecaoAtiva = true;
+    fecharModal("modalSenha");
+    renderizarFormularioEscala();
   }
 
-  function atualizarVisualBarreira() {
-    const box = document.getElementById("barrierBox");
-    const txt = document.getElementById("barrierText");
-    const btn = document.getElementById("btnToggleExcecao");
+  function renderizarFormularioEscala() {
+    const dt = document.getElementById("fEscData").value || dataAtiva();
+    const banner = document.getElementById("bannerBarreira");
+    const txt = document.getElementById("txtBarreira");
+    const btn = document.getElementById("btnExc");
 
-    if (excecaoLiberada) {
-      box.classList.add("unlocked");
-      txt.innerHTML = `Exceção Liberada: Todos os motoristas ativos estão visíveis para escalar em <strong>${setorAtual}</strong>.`;
+    if (excecaoAtiva) {
+      banner.classList.add("open-exc");
+      txt.innerHTML = `Exceção Liberada: todos os motoristas ativos estão disponíveis para escalar em <strong>${setorEscAtual}</strong>.`;
       btn.textContent = "Bloquear Novamente";
       btn.className = "btn btn-danger btn-sm";
     } else {
-      box.classList.remove("unlocked");
-      txt.innerHTML = `Barreira Ativa: Exibindo apenas motoristas ativos cadastrados no setor <strong>${setorAtual}</strong>.`;
+      banner.classList.remove("open-exc");
+      txt.innerHTML = `Barreira Ativa: exibindo apenas motoristas ativos do setor <strong>${setorEscAtual}</strong>.`;
       btn.textContent = "Liberar Exceção (Senha)";
       btn.className = "btn btn-warning btn-sm";
     }
-  }
 
-  function atualizarContadoresSetores() {
-    ["Linha", "Escolar", "Universitário", "Especial"].forEach(s => {
-      const qtd = dbMotoristas.filter(m => m.Setor === s && m.Status === "Ativo").length;
-      document.getElementById("cnt-" + s).textContent = `${qtd} ativo(s)`;
-    });
-  }
+    const jaEscalados = new Set(db.escalas.filter(e => e.data === dt).map(e => e.motoristaId));
+    let cands = db.motoristas.filter(m => m.status === "Ativo");
+    if (!excecaoAtiva) cands = cands.filter(m => m.setor === setorEscAtual);
+    cands.sort((a, b) => a.nome.localeCompare(b.nome));
 
-  function atualizarSelectMotoristasEscala() {
-    const sel = document.getElementById("escMotorista");
-    const dataSel = document.getElementById("escData").value;
-    const idsEscaladosHoje = new Set(
-      dbEscalas.filter(e => e.Data === dataSel).map(e => String(e.MotoristaID))
-    );
-
-    let lista = dbMotoristas.filter(m => m.Status === "Ativo");
-    if (!excecaoLiberada) {
-      lista = lista.filter(m => m.Setor === setorAtual);
-    }
-    lista.sort((a, b) => a.Nome.localeCompare(b.Nome));
-
-    if (lista.length === 0) {
-      sel.innerHTML = `<option value="">Nenhum motorista ativo disponível para este setor</option>`;
-      return;
-    }
-
-    sel.innerHTML = `<option value="">-- Selecione --</option>` + lista.map(m => {
-      const jaEscalado = idsEscaladosHoje.has(String(m.ID));
-      const tagSetor = m.Setor !== setorAtual ? ` [Setor: ${m.Setor} - Exceção]` : "";
-      const tagDia = jaEscalado ? " (Já escalado nesta data)" : "";
-      return `<option value="${m.ID}" ${jaEscalado ? "disabled" : ""}>${m.Nome}${m.Matricula ? ` #${m.Matricula}` : ""}${tagSetor}${tagDia}</option>`;
+    const selMot = document.getElementById("fEscMotorista");
+    selMot.innerHTML = `<option value="">-- Selecione --</option>` + cands.map(m => {
+      const dup = jaEscalados.has(m.id);
+      const tagExc = m.setor !== setorEscAtual ? ` [${m.setor} - Exceção]` : "";
+      return `<option value="${m.id}" ${dup ? "disabled" : ""}>${m.nome}${tagExc}${dup ? " (Já escalado no dia)" : ""}</option>`;
     }).join("");
+
+    const selCarro = document.getElementById("fEscCarro");
+    selCarro.innerHTML = `<option value="">-- Sem vínculo de carro --</option>` +
+      db.carros.map(c => `<option value="${c.id}">${c.prefixo} — ${c.detalhe} (${c.setor})</option>`).join("");
   }
 
-  function salvarEscala(e) {
+  function lancarEscalaForm(e) {
     e.preventDefault();
-    const motId = document.getElementById("escMotorista").value;
-    const dataSel = document.getElementById("escData").value;
-    if (!motId || !dataSel) return alert("Preencha a data e o motorista.");
+    const dt = document.getElementById("fEscData").value;
+    const motId = document.getElementById("fEscMotorista").value;
+    const carroId = document.getElementById("fEscCarro").value;
+    const turno = document.getElementById("fEscTurno").value;
+    const rota = document.getElementById("fEscRota").value.trim();
 
-    const motorista = dbMotoristas.find(m => String(m.ID) === String(motId));
-    if (!motorista) return alert("Motorista não encontrado.");
-    if (motorista.Status !== "Ativo") return alert(`Motorista está com status "${motorista.Status}".`);
+    if (!dt || !motId) return alert("Selecione data e motorista.");
+    const mot = db.motoristas.find(m => m.id === motId);
+    if (!mot || mot.status !== "Ativo") return alert("Motorista inválido ou inativo.");
 
-    const jaExisteNoDia = dbEscalas.some(
-      x => String(x.MotoristaID) === String(motId) && x.Data === dataSel
-    );
-    if (jaExisteNoDia) {
-      return alert(`${motorista.Nome} já possui escala lançada no dia ${formatarDataBR(dataSel)}.`);
+    if (db.escalas.some(x => x.data === dt && x.motoristaId === mot.id)) {
+      return alert(`${mot.nome} já está escalado no dia ${formatarBR(dt)}.`);
     }
 
-    let isExcecao = false;
-    if (motorista.Setor !== setorAtual) {
-      if (!excecaoLiberada) {
-        return alert(`Bloqueio de setor: ${motorista.Nome} é do setor ${motorista.Setor}.`);
-      }
-      isExcecao = true;
+    let isExc = false;
+    if (mot.setor !== setorEscAtual) {
+      if (!excecaoAtiva) return alert(`Barreira de setor: ${mot.nome} pertence ao setor ${mot.setor}.`);
+      isExc = true;
     }
 
-    dbEscalas.push({
-      ID: "ESC-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
-      Data: dataSel,
-      MotoristaID: motorista.ID,
-      MotoristaNome: motorista.Nome,
-      SetorOrigem: motorista.Setor,
-      SetorEscala: setorAtual,
-      Turno: document.getElementById("escTurno").value,
-      Carro: document.getElementById("escCarro").value.trim(),
-      Rota: document.getElementById("escRota").value.trim(),
-      Excecao: isExcecao
+    const carroObj = carroId ? db.carros.find(c => c.id === carroId) : null;
+
+    db.escalas.push({
+      id: "esc_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+      data: dt,
+      setorEscala: setorEscAtual,
+      motoristaId: mot.id,
+      motoristaNome: mot.nome,
+      setorOrigem: mot.setor,
+      carroId: carroObj ? carroObj.id : "",
+      prefixo: carroObj ? carroObj.prefixo : "",
+      turno,
+      rota: rota || (carroObj ? carroObj.detalhe : ""),
+      excecao: isExc
     });
 
-    document.getElementById("escCarro").value = "";
-    document.getElementById("escRota").value = "";
-    atualizarTudo();
+    document.getElementById("fEscRota").value = "";
+    document.getElementById("dataOperacao").value = dt;
+    salvarDB();
   }
 
   function excluirEscala(id) {
-    if (!confirm("Remover este lançamento da escala?")) return;
-    dbEscalas = dbEscalas.filter(x => String(x.ID) !== String(id));
-    atualizarTudo();
+    if (!confirm("Remover este registro de escala?")) return;
+    db.escalas = db.escalas.filter(x => x.id !== id);
+    salvarDB();
   }
 
-  function renderizarEscalasDoDia() {
-    const dataSel = document.getElementById("escData").value;
-    document.getElementById("lblDataLista").textContent = formatarDataBR(dataSel);
-    atualizarSelectMotoristasEscala();
+  function renderizarTabelaEscalas() {
+    const dt = document.getElementById("fEscData").value || dataAtiva();
+    const lista = db.escalas.filter(e => e.data === dt);
+    const tbody = document.getElementById("tbodyEscalas");
 
-    const lista = dbEscalas.filter(x => x.Data === dataSel && x.SetorEscala === setorAtual);
-    document.getElementById("totalEscaladosSetor").textContent = `${lista.length} registro(s)`;
-
-    const tbody = document.getElementById("tbodyEscalasDia");
-    if (lista.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Nenhuma escala lançada para ${setorAtual} nesta data.</td></tr>`;
+    if (!lista.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">Nenhuma escala lançada em ${formatarBR(dt)}.</td></tr>`;
       return;
     }
 
-    tbody.innerHTML = lista.map(item => `
+    tbody.innerHTML = lista.map(e => `
       <tr>
-        <td><strong>${item.MotoristaNome}</strong></td>
-        <td>
-          <span class="badge badge-${item.SetorOrigem}">${item.SetorOrigem}</span>
-          ${item.Excecao ? `<span class="badge badge-excecao">Exceção</span>` : ""}
-        </td>
-        <td>${item.Turno || "-"}</td>
-        <td>${item.Carro || "-"}</td>
-        <td>${item.Rota || "-"}</td>
-        <td><button class="btn btn-danger btn-sm" onclick="excluirEscala('${item.ID}')">Excluir</button></td>
+        <td>${formatarBR(e.data)}</td>
+        <td><strong>${e.setorEscala}</strong> ${e.excecao ? `<span class="badge b-exc">Exceção</span>` : ""}</td>
+        <td><strong>${e.motoristaNome}</strong> <span style="color:var(--muted); font-size:0.78rem;">(${e.setorOrigem})</span></td>
+        <td>${e.prefixo || "-"}</td>
+        <td>${e.turno}</td>
+        <td>${e.rota || "-"}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="excluirEscala('${e.id}')">Excluir</button></td>
       </tr>
     `).join("");
   }
 
-  function copiarWhatsApp() {
-    const dataSel = document.getElementById("escData").value;
-    const escalasDia = dbEscalas.filter(x => x.Data === dataSel);
-    if (escalasDia.length === 0) {
-      return alert("Não há escalas lançadas para esta data.");
-    }
-
-    let texto = `*ESCALA - ${formatarDataBR(dataSel)}*\n\n`;
-    ["Linha", "Escolar", "Universitário", "Especial"].forEach(setor => {
-      const doSetor = escalasDia.filter(x => x.SetorEscala === setor);
-      if (doSetor.length > 0) {
-        texto += `*${setor.toUpperCase()}*\n`;
-        doSetor.forEach(item => {
-          const carro = item.Carro ? ` | Carro: ${item.Carro}` : "";
-          const rota = item.Rota ? ` | ${item.Rota}` : "";
-          const exc = item.Excecao ? " (Exceção)" : "";
-          texto += `- ${item.MotoristaNome} (${item.Turno}${carro}${rota})${exc}\n`;
-        });
-        texto += `\n`;
-      }
-    });
-
-    navigator.clipboard.writeText(texto.trim()).then(() => {
-      alert("Resumo copiado para a área de transferência!");
-    });
-  }
-
-  function atualizarSelectHistorico() {
-    const sel = document.getElementById("histMotorista");
-    const anterior = sel.value;
-    const ordenados = [...dbMotoristas].sort((a, b) => a.Nome.localeCompare(b.Nome));
+  // =========================================================
+  // HISTÓRICO & DIAS TRABALHADOS
+  // =========================================================
+  function renderizarSelectHistorico() {
+    const sel = document.getElementById("hMot");
+    const prev = sel.value;
+    const ord = [...db.motoristas].sort((a, b) => a.nome.localeCompare(b.nome));
     sel.innerHTML = `<option value="">-- Selecione um motorista --</option>` +
-      ordenados.map(m => `<option value="${m.ID}">${m.Nome} (${m.Setor})</option>`).join("");
-    if (anterior && ordenados.some(m => String(m.ID) === String(anterior))) {
-      sel.value = anterior;
-    }
+      ord.map(m => `<option value="${m.id}">${m.nome} (${m.setor})</option>`).join("");
+    if (prev && ord.some(m => m.id === prev)) sel.value = prev;
   }
 
   function renderizarHistorico() {
-    const motId = document.getElementById("histMotorista").value;
-    const mes = document.getElementById("histMes").value;
+    const motId = document.getElementById("hMot").value;
+    const mes = document.getElementById("hMes").value;
     const tbody = document.getElementById("tbodyHistorico");
 
     if (!motId) {
-      document.getElementById("kpiDias").textContent = "0";
-      document.getElementById("kpiTotalEscalas").textContent = "0";
-      document.getElementById("kpiSetorOrigem").textContent = "-";
-      document.getElementById("kpiExcecoes").textContent = "0";
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Selecione um motorista para consultar os dias escalados.</td></tr>`;
+      document.getElementById("hDias").textContent = "0";
+      document.getElementById("hQtd").textContent = "0";
+      document.getElementById("hSetor").textContent = "-";
+      document.getElementById("hExc").textContent = "0";
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Selecione um motorista para ver os dias escalados.</td></tr>`;
       return;
     }
 
-    const mot = dbMotoristas.find(m => String(m.ID) === String(motId));
-    let registros = dbEscalas.filter(x => String(x.MotoristaID) === String(motId));
-    if (mes) {
-      registros = registros.filter(x => String(x.Data).startsWith(mes));
-    }
-    registros.sort((a, b) => String(b.Data).localeCompare(String(a.Data)));
+    const mot = db.motoristas.find(m => m.id === motId);
+    let regs = db.escalas.filter(e => e.motoristaId === motId);
+    if (mes) regs = regs.filter(e => e.data.startsWith(mes));
+    regs.sort((a, b) => b.data.localeCompare(a.data));
 
-    const diasEscalados = new Set(registros.map(r => r.Data)).size;
-    const excecoes = registros.filter(r => r.Excecao).length;
+    document.getElementById("hDias").textContent = new Set(regs.map(r => r.data)).size;
+    document.getElementById("hQtd").textContent = regs.length;
+    document.getElementById("hSetor").textContent = mot ? mot.setor : "-";
+    document.getElementById("hExc").textContent = regs.filter(r => r.excecao).length;
 
-    document.getElementById("kpiDias").textContent = diasEscalados;
-    document.getElementById("kpiTotalEscalas").textContent = registros.length;
-    document.getElementById("kpiSetorOrigem").textContent = mot ? mot.Setor : "-";
-    document.getElementById("kpiExcecoes").textContent = excecoes;
-
-    if (registros.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Nenhum dia escalado encontrado para o filtro selecionado.</td></tr>`;
+    if (!regs.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Sem escalas no período.</td></tr>`;
       return;
     }
 
-    tbody.innerHTML = registros.map(r => `
+    tbody.innerHTML = regs.map(r => `
       <tr>
-        <td><strong>${formatarDataBR(r.Data)}</strong></td>
-        <td><span class="badge badge-${r.SetorEscala}">${r.SetorEscala}</span></td>
-        <td>${r.Turno || "-"}</td>
-        <td>${r.Carro || "-"}</td>
-        <td>${r.Rota || "-"}</td>
-        <td>${r.Excecao ? '<span class="badge badge-excecao">Exceção</span>' : 'Normal'}</td>
+        <td><strong>${formatarBR(r.data)}</strong></td>
+        <td>${r.setorEscala}</td>
+        <td>${r.prefixo || "-"}</td>
+        <td>${r.turno}</td>
+        <td>${r.rota || "-"}</td>
+        <td>${r.excecao ? `<span class="badge b-exc">Exceção</span>` : `<span class="badge b-ok">Normal</span>`}</td>
       </tr>
     `).join("");
   }
 
+  // =========================================================
+  // MOTORISTAS CRUD
+  // =========================================================
   function salvarMotorista(e) {
     e.preventDefault();
-    const id = document.getElementById("motId").value;
-    const dados = {
-      ID: id || ("MOT-" + Date.now() + "-" + Math.floor(Math.random() * 1000)),
-      Nome: document.getElementById("motNome").value.trim(),
-      Matricula: document.getElementById("motMatricula").value.trim(),
-      Telefone: document.getElementById("motTelefone").value.trim(),
-      Setor: document.getElementById("motSetor").value,
-      Status: document.getElementById("motStatus").value
+    const id = document.getElementById("mId").value;
+    const obj = {
+      id: id || ("mot_" + Date.now()),
+      nome: document.getElementById("mNome").value.trim(),
+      matricula: document.getElementById("mMat").value.trim(),
+      telefone: document.getElementById("mTel").value.trim(),
+      setor: document.getElementById("mSetor").value,
+      status: document.getElementById("mStatus").value
     };
-
-    if (!dados.Nome) return alert("Informe o nome do motorista.");
-
+    if (!obj.nome) return alert("Informe o nome.");
     if (id) {
-      const idx = dbMotoristas.findIndex(x => String(x.ID) === String(id));
-      if (idx !== -1) dbMotoristas[idx] = dados;
+      const idx = db.motoristas.findIndex(x => x.id === id);
+      if (idx !== -1) db.motoristas[idx] = obj;
     } else {
-      dbMotoristas.push(dados);
+      db.motoristas.push(obj);
     }
-
-    limparFormMotorista();
-    atualizarTudo();
+    limparFormMot();
+    salvarDB();
   }
 
   function editarMotorista(id) {
-    const m = dbMotoristas.find(x => String(x.ID) === String(id));
+    const m = db.motoristas.find(x => x.id === id);
     if (!m) return;
-    document.getElementById("motId").value = m.ID;
-    document.getElementById("motNome").value = m.Nome;
-    document.getElementById("motMatricula").value = m.Matricula || "";
-    document.getElementById("motTelefone").value = m.Telefone || "";
-    document.getElementById("motSetor").value = m.Setor;
-    document.getElementById("motStatus").value = m.Status;
-    document.getElementById("formMotTitulo").textContent = "Editar Motorista";
-    document.getElementById("btnCancelarEdicao").classList.remove("hidden");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    document.getElementById("mId").value = m.id;
+    document.getElementById("mNome").value = m.nome;
+    document.getElementById("mMat").value = m.matricula || "";
+    document.getElementById("mTel").value = m.telefone || "";
+    document.getElementById("mSetor").value = m.setor;
+    document.getElementById("mStatus").value = m.status;
+    document.getElementById("titFormMot").textContent = "Editar Motorista";
+    document.getElementById("btnCancMot").classList.remove("hidden");
   }
 
-  function limparFormMotorista() {
-    document.getElementById("motId").value = "";
-    document.getElementById("motNome").value = "";
-    document.getElementById("motMatricula").value = "";
-    document.getElementById("motTelefone").value = "";
-    document.getElementById("motSetor").value = "Linha";
-    document.getElementById("motStatus").value = "Ativo";
-    document.getElementById("formMotTitulo").textContent = "Cadastrar Motorista";
-    document.getElementById("btnCancelarEdicao").classList.add("hidden");
+  function limparFormMot() {
+    document.getElementById("mId").value = "";
+    document.getElementById("mNome").value = "";
+    document.getElementById("mMat").value = "";
+    document.getElementById("mTel").value = "";
+    document.getElementById("mSetor").value = "Linha";
+    document.getElementById("mStatus").value = "Ativo";
+    document.getElementById("titFormMot").textContent = "Cadastrar Motorista";
+    document.getElementById("btnCancMot").classList.add("hidden");
   }
 
   function excluirMotorista(id, nome) {
-    if (!confirm(`Excluir o motorista "${nome}" do cadastro?`)) return;
-    dbMotoristas = dbMotoristas.filter(x => String(x.ID) !== String(id));
-    atualizarTudo();
+    if (!confirm(`Excluir "${nome}"?`)) return;
+    db.motoristas = db.motoristas.filter(x => x.id !== id);
+    salvarDB();
   }
 
   function renderizarMotoristas() {
-    const filtro = document.getElementById("filtroSetorMot").value;
-    let lista = [...dbMotoristas];
-    if (filtro !== "TODOS") {
-      lista = lista.filter(m => m.Setor === filtro);
-    }
-    lista.sort((a, b) => a.Nome.localeCompare(b.Nome));
-
-    document.getElementById("totalMotCount").textContent = lista.length;
     const tbody = document.getElementById("tbodyMotoristas");
-
-    if (lista.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Nenhum motorista encontrado.</td></tr>`;
-      return;
-    }
-
-    tbody.innerHTML = lista.map(m => `
+    const ord = [...db.motoristas].sort((a, b) => a.nome.localeCompare(b.nome));
+    tbody.innerHTML = ord.map(m => `
       <tr>
-        <td><strong>${m.Nome}</strong></td>
-        <td>${m.Matricula || "-"}</td>
-        <td><span class="badge badge-${m.Setor}">${m.Setor}</span></td>
-        <td>${m.Telefone || "-"}</td>
-        <td><span class="badge ${m.Status === 'Ativo' ? 'badge-Ativo' : 'badge-Inativo'}">${m.Status}</span></td>
+        <td><strong>${m.nome}</strong></td>
+        <td>${m.matricula || "-"}</td>
+        <td>${m.setor}</td>
+        <td>${m.telefone || "-"}</td>
+        <td><span class="badge ${m.status === "Ativo" ? "b-ok" : "b-off"}">${m.status}</span></td>
         <td>
-          <button class="btn btn-outline btn-sm" onclick="editarMotorista('${m.ID}')">Editar</button>
-          <button class="btn btn-danger btn-sm" onclick="excluirMotorista('${m.ID}', '${m.Nome}')">Excluir</button>
+          <button class="btn btn-outline btn-sm" onclick="editarMotorista('${m.id}')">Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="excluirMotorista('${m.id}', '${m.nome}')">Excluir</button>
         </td>
       </tr>
     `).join("");
   }
 
-  function exportarBackup() {
-    const payload = JSON.stringify({
-      motoristas: dbMotoristas,
-      escalas: dbEscalas,
-      exportadoEm: new Date().toISOString()
-    }, null, 2);
-    const blob = new Blob([payload], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `backup-escala-motoristas-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+  // =========================================================
+  // RETENÇÃO, TRÁFEGO, WHATSAPP & BACKUP
+  // =========================================================
+  function abrirModalRet(id = "") {
+    if (id) {
+      const r = db.retencao.find(x => x.id === id);
+      document.getElementById("rId").value = r.id;
+      document.getElementById("rPrefixo").value = r.prefixo;
+      document.getElementById("rMotivo").value = r.motivo;
+      document.getElementById("btnExcRet").classList.remove("hidden");
+    } else {
+      document.getElementById("rId").value = "";
+      document.getElementById("rPrefixo").value = "";
+      document.getElementById("rMotivo").value = "";
+      document.getElementById("btnExcRet").classList.add("hidden");
+    }
+    document.getElementById("modalRet").classList.add("open");
   }
 
-  function importarBackup(event) {
-    const file = event.target.files[0];
+  function salvarRet() {
+    const id = document.getElementById("rId").value;
+    const prefixo = document.getElementById("rPrefixo").value.trim().toUpperCase();
+    const motivo = document.getElementById("rMotivo").value.trim().toUpperCase();
+    if (!prefixo || !motivo) return alert("Preencha prefixo e motivo.");
+    if (id) {
+      const idx = db.retencao.findIndex(x => x.id === id);
+      if (idx !== -1) db.retencao[idx] = { id, prefixo, motivo };
+    } else {
+      db.retencao.push({ id: "ret_" + Date.now(), prefixo, motivo });
+    }
+    fecharModal("modalRet");
+    salvarDB();
+  }
+
+  function excluirRet() {
+    const id = document.getElementById("rId").value;
+    db.retencao = db.retencao.filter(x => x.id !== id);
+    fecharModal("modalRet");
+    salvarDB();
+  }
+
+  function editarTrafego() {
+    const atual = db.trafego.map(t => `${t.nome}: ${t.horario}`).join("\n");
+    const novo = prompt("Edite o horário do tráfego (um por linha no formato NOME: HORÁRIO):", atual);
+    if (novo === null) return;
+    db.trafego = novo.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+      const [nome, ...rest] = l.split(":");
+      return { nome: nome.trim().toUpperCase(), horario: rest.join(":").trim() };
+    });
+    salvarDB();
+  }
+
+  function copiarWhatsApp() {
+    const dt = dataAtiva();
+    let txt = `*FROTA & ESCALA - SFC / BA (${formatarBR(dt)})*\n\n`;
+    ["ESCOLAR", "MDD", "SFC", "RODOVIARIO", "URBANO"].forEach(setor => {
+      const lista = db.carros.filter(c => c.setor === setor);
+      if (lista.length) {
+        txt += `*${setor}*\n`;
+        lista.forEach(c => {
+          const esc = escalaDoCarroNaData(c, dt);
+          const motTxt = esc ? ` -> Mot: ${esc.motoristaNome} (${esc.turno})` : "";
+          txt += `• ${c.prefixo} - ${c.detalhe}${motTxt}\n`;
+        });
+        txt += `\n`;
+      }
+    });
+    if (db.retencao.length) {
+      txt += `*RETENÇÃO*\n`;
+      db.retencao.forEach(r => { txt += `• ${r.prefixo}: ${r.motivo}\n`; });
+    }
+    navigator.clipboard.writeText(txt.trim()).then(() => alert("Resumo sincronizado copiado para o WhatsApp!"));
+  }
+
+  function exportarJSON() {
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `painel-frota-escala-${dataAtiva()}.json`;
+    a.click();
+  }
+
+  function importarJSON(e) {
+    const file = e.target.files[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
+    const r = new FileReader();
+    r.onload = () => {
       try {
-        const parsed = JSON.parse(reader.result);
-        if (!Array.isArray(parsed.motoristas) || !Array.isArray(parsed.escalas)) {
-          return alert("Arquivo de backup inválido.");
+        const d = JSON.parse(r.result);
+        if (d.carros && d.motoristas && d.escalas) {
+          db = d;
+          salvarDB();
+          alert("Backup importado!");
         }
-        dbMotoristas = parsed.motoristas;
-        dbEscalas = parsed.escalas;
-        atualizarTudo();
-        alert("Backup importado com sucesso!");
       } catch {
-        alert("Erro ao ler o arquivo JSON.");
+        alert("Arquivo JSON inválido.");
       }
     };
-    reader.readAsText(file);
-    event.target.value = "";
+    r.readAsText(file);
+    e.target.value = "";
   }
 
-  function limparTudoLocalStorage() {
-    if (!confirm("Apagar todos os motoristas e escalas salvos neste navegador?")) return;
-    dbMotoristas = [];
-    dbEscalas = [];
-    localStorage.removeItem(KEY_MOTORISTAS);
-    localStorage.removeItem(KEY_ESCALAS);
-    atualizarTudo();
+  function fecharModal(id) {
+    document.getElementById(id).classList.remove("open");
   }
 
-  function formatarDataBR(iso) {
+  function formatarBR(iso) {
     if (!iso) return "--/--/----";
-    const partes = String(iso).split("-");
-    return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : iso;
+    const p = String(iso).split("-");
+    return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
   }
 </script>
 </body>
