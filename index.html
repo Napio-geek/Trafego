@@ -1,188 +1,903 @@
-// =======================================================
-// CONFIGURAÇÃO DO SISTEMA DE ESCALA - GOOGLE APPS SCRIPT
-// =======================================================
-const SENHA_EXCECAO = "atlantico2026"; // <-- ALTERE SUA SENHA AQUI
-
-function doGet(e) {
-  return handleRequest(e);
-}
-
-function doPost(e) {
-  return handleRequest(e);
-}
-
-function handleRequest(e) {
-  const lock = LockService.getScriptLock();
-  lock.tryLock(10000);
-
-  try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheetMot = getOrCreateSheet(ss, "Motoristas", ["ID", "Nome", "Matricula", "Telefone", "Setor", "Status"]);
-    const sheetEsc = getOrCreateSheet(ss, "Escalas", ["ID", "Data", "MotoristaID", "MotoristaNome", "SetorEscala", "Turno", "Carro", "Rota", "Excecao"]);
-
-    let payload = {};
-    if (e.postData && e.postData.contents) {
-      payload = JSON.parse(e.postData.contents);
-    } else if (e.parameter) {
-      payload = e.parameter;
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escala de Motoristas (localStorage)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --border: #475569;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --linha: #2563eb;
+      --escolar: #d97706;
+      --universitario: #7c3aed;
+      --especial: #059669;
     }
 
-    const action = payload.action || "getAll";
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
 
-    // 1. BUSCAR TODOS OS DADOS
-    if (action === "getAll") {
-      return jsonResponse({
-        status: "ok",
-        motoristas: getRows(sheetMot),
-        escalas: getRows(sheetEsc)
-      });
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
     }
 
-    // 2. CADASTRAR OU ATUALIZAR MOTORISTA
-    if (action === "saveMotorista") {
-      const m = payload.data;
-      const rows = sheetMot.getDataRange().getValues();
-      let updated = false;
+    header h1 { font-size: 1.15rem; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
-      if (m.ID) {
-        for (let i = 1; i < rows.length; i++) {
-          if (String(rows[i][0]) === String(m.ID)) {
-            sheetMot.getRange(i + 1, 1, 1, 6).setValues([[m.ID, m.Nome, m.Matricula, m.Telefone, m.Setor, m.Status]]);
-            updated = true;
-            break;
-          }
-        }
-      }
+    .container { max-width: 1150px; margin: 20px auto; padding: 0 16px; }
 
-      if (!updated) {
-        const newId = "MOT-" + new Date().getTime();
-        sheetMot.appendRow([newId, m.Nome, m.Matricula, m.Telefone, m.Setor, m.Status || "Ativo"]);
-      }
+    .main-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .main-tab {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .main-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-      return jsonResponse({ status: "ok", message: "Motorista salvo com sucesso!" });
+    .sector-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .sector-btn {
+      padding: 14px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .sector-btn span.count { font-size: 0.8rem; font-weight: 400; color: var(--muted); }
+    .sector-btn.active[data-sector="Linha"] { background: var(--linha); border-color: #60a5fa; }
+    .sector-btn.active[data-sector="Escolar"] { background: var(--escolar); border-color: #fbbf24; }
+    .sector-btn.active[data-sector="Universitário"] { background: var(--universitario); border-color: #a78bfa; }
+    .sector-btn.active[data-sector="Especial"] { background: var(--especial); border-color: #34d399; }
+    .sector-btn.active span.count { color: #f8fafc; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      font-size: 1.08rem;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
 
-    // 3. EXCLUIR MOTORISTA
-    if (action === "deleteMotorista") {
-      deleteRowById(sheetMot, payload.id);
-      return jsonResponse({ status: "ok", message: "Motorista removido." });
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      align-items: end;
     }
 
-    // 4. SALVAR ESCALA (COM BARREIRAS DE DUPLICIDADE E SENHA)
-    if (action === "saveEscala") {
-      const esc = payload.data;
-      const motRows = getRows(sheetMot);
-      const escRows = getRows(sheetEsc);
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.94rem;
+    }
 
-      const motorista = motRows.find(x => String(x.ID) === String(esc.MotoristaID));
-      if (!motorista) {
-        return jsonResponse({ status: "error", message: "Motorista não encontrado no banco." });
+    button.btn {
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #000; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+    .barrier-box {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid var(--warning);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+    .barrier-box.unlocked {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: var(--danger);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid var(--surface-2); }
+    th { color: var(--muted); font-weight: 600; background: rgba(15, 23, 42, 0.45); }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .badge-Linha { background: rgba(37, 99, 235, 0.25); color: #93c5fd; }
+    .badge-Escolar { background: rgba(217, 119, 6, 0.25); color: #fcd34d; }
+    .badge-Universitário { background: rgba(124, 58, 237, 0.25); color: #c4b5fd; }
+    .badge-Especial { background: rgba(5, 150, 105, 0.25); color: #6ee7b7; }
+    .badge-Ativo { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .badge-Inativo { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .badge-excecao { background: rgba(239, 68, 68, 0.25); color: #fca5a5; margin-left: 4px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+    .kpi {
+      background: var(--bg);
+      border: 1px solid var(--surface-2);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .kpi .num { font-size: 1.75rem; font-weight: 800; color: var(--primary); }
+    .kpi .lbl { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; max-width: 440px; width: 100%; padding: 20px;
+    }
+    .modal h3 { margin-bottom: 10px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Escala de Motoristas - localStorage</h1>
+  <div class="header-actions">
+    <button class="btn btn-outline btn-sm" onclick="exportarBackup()">Exportar Backup</button>
+    <button class="btn btn-outline btn-sm" onclick="document.getElementById('fileBackup').click()">Importar Backup</button>
+    <input type="file" id="fileBackup" accept=".json" class="hidden" onchange="importarBackup(event)" />
+    <button class="btn btn-danger btn-sm" onclick="limparTudoLocalStorage()">Limpar Tudo</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="main-tabs">
+    <button class="main-tab active" onclick="mudarAbaPrincipal('escala', this)">Painel de Escala</button>
+    <button class="main-tab" onclick="mudarAbaPrincipal('historico', this)">Histórico e Dias Escalados</button>
+    <button class="main-tab" onclick="mudarAbaPrincipal('motoristas', this)">Cadastro de Motoristas</button>
+  </div>
+
+  <!-- ABA 1: ESCALA POR SETOR -->
+  <section id="sec-escala">
+    <div class="sector-tabs">
+      <button class="sector-btn active" data-sector="Linha" onclick="selecionarSetor('Linha', this)">
+        Linha
+        <span class="count" id="cnt-Linha">0 ativo(s)</span>
+      </button>
+      <button class="sector-btn" data-sector="Escolar" onclick="selecionarSetor('Escolar', this)">
+        Escolar
+        <span class="count" id="cnt-Escolar">0 ativo(s)</span>
+      </button>
+      <button class="sector-btn" data-sector="Universitário" onclick="selecionarSetor('Universitário', this)">
+        Universitário
+        <span class="count" id="cnt-Universitário">0 ativo(s)</span>
+      </button>
+      <button class="sector-btn" data-sector="Especial" onclick="selecionarSetor('Especial', this)">
+        Especial
+        <span class="count" id="cnt-Especial">0 ativo(s)</span>
+      </button>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Escalar Motorista - Setor: <strong id="tituloSetorAtual" style="color:#60a5fa">Linha</strong></span>
+        <button class="btn btn-success btn-sm" onclick="copiarWhatsApp()">Copiar Escala do Dia (WhatsApp)</button>
+      </h2>
+
+      <div class="barrier-box" id="barrierBox">
+        <div id="barrierText">
+          Barreira Ativa: Exibindo apenas motoristas ativos cadastrados no setor <strong id="lblSetorBarreira">Linha</strong>.
+        </div>
+        <button class="btn btn-warning btn-sm" id="btnToggleExcecao" onclick="alternarExcecao()">Liberar Exceção (Senha)</button>
+      </div>
+
+      <form class="grid-form" onsubmit="salvarEscala(event)">
+        <div>
+          <label>Data da Escala *</label>
+          <input type="date" id="escData" required onchange="renderizarEscalasDoDia()" />
+        </div>
+        <div>
+          <label>Motorista *</label>
+          <select id="escMotorista" required></select>
+        </div>
+        <div>
+          <label>Turno *</label>
+          <select id="escTurno" required>
+            <option value="Manhã">Manhã</option>
+            <option value="Tarde">Tarde</option>
+            <option value="Noite">Noite</option>
+            <option value="Integral">Integral</option>
+            <option value="Madrugada">Madrugada</option>
+          </select>
+        </div>
+        <div>
+          <label>Carro / Prefixo</label>
+          <input type="text" id="escCarro" placeholder="Ex: 1045" />
+        </div>
+        <div>
+          <label>Linha / Rota</label>
+          <input type="text" id="escRota" placeholder="Ex: R05 / Campus" />
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Salvar na Escala</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Escalados em <span id="lblDataLista">--/--/----</span> (Setor: <span id="lblSetorLista">Linha</span>)</span>
+        <span style="font-size:0.85rem; color:var(--muted)" id="totalEscaladosSetor">0 registro(s)</span>
+      </h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Motorista</th>
+              <th>Setor de Origem</th>
+              <th>Turno</th>
+              <th>Carro</th>
+              <th>Linha / Rota</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyEscalasDia"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 2: HISTÓRICO -->
+  <section id="sec-historico" class="hidden">
+    <div class="card">
+      <h2>Histórico Individual e Contagem de Dias</h2>
+      <div class="grid-form">
+        <div>
+          <label>Selecione o Motorista</label>
+          <select id="histMotorista" onchange="renderizarHistorico()"></select>
+        </div>
+        <div>
+          <label>Filtrar por Mês</label>
+          <input type="month" id="histMes" onchange="renderizarHistorico()" />
+        </div>
+        <div>
+          <button class="btn btn-outline" onclick="document.getElementById('histMes').value=''; renderizarHistorico()">Mostrar Todos os Meses</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="num" id="kpiDias">0</div>
+          <div class="lbl">Dias Escalados</div>
+        </div>
+        <div class="kpi">
+          <div class="num" id="kpiTotalEscalas">0</div>
+          <div class="lbl">Total de Lançamentos</div>
+        </div>
+        <div class="kpi">
+          <div class="num" id="kpiSetorOrigem" style="font-size:1.25rem">-</div>
+          <div class="lbl">Setor Fixo</div>
+        </div>
+        <div class="kpi">
+          <div class="num" id="kpiExcecoes" style="color:var(--warning)">0</div>
+          <div class="lbl">Exceções Autorizadas</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Setor Escalado</th>
+              <th>Turno</th>
+              <th>Carro</th>
+              <th>Linha / Rota</th>
+              <th>Tipo</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyHistorico"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 3: CADASTRO -->
+  <section id="sec-motoristas" class="hidden">
+    <div class="card">
+      <h2 id="formMotTitulo">Cadastrar Motorista</h2>
+      <form class="grid-form" onsubmit="salvarMotorista(event)">
+        <input type="hidden" id="motId" />
+        <div>
+          <label>Nome Completo *</label>
+          <input type="text" id="motNome" required placeholder="Ex: Carlos Souza" />
+        </div>
+        <div>
+          <label>Matrícula</label>
+          <input type="text" id="motMatricula" placeholder="Ex: 102" />
+        </div>
+        <div>
+          <label>Telefone</label>
+          <input type="text" id="motTelefone" placeholder="(71) 99999-9999" />
+        </div>
+        <div>
+          <label>Setor Fixo *</label>
+          <select id="motSetor" required>
+            <option value="Linha">Linha</option>
+            <option value="Escolar">Escolar</option>
+            <option value="Universitário">Universitário</option>
+            <option value="Especial">Especial</option>
+          </select>
+        </div>
+        <div>
+          <label>Status *</label>
+          <select id="motStatus" required>
+            <option value="Ativo">Ativo</option>
+            <option value="Férias">Férias</option>
+            <option value="Afastado">Afastado</option>
+            <option value="Inativo">Inativo</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="submit" class="btn btn-primary" style="flex:1">Salvar</button>
+          <button type="button" class="btn btn-outline hidden" id="btnCancelarEdicao" onclick="limparFormMotorista()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Motoristas Cadastrados (<span id="totalMotCount">0</span>)</span>
+        <select id="filtroSetorMot" style="width:auto;" onchange="renderizarMotoristas()">
+          <option value="TODOS">Todos os Setores</option>
+          <option value="Linha">Linha</option>
+          <option value="Escolar">Escolar</option>
+          <option value="Universitário">Universitário</option>
+          <option value="Especial">Especial</option>
+        </select>
+      </h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Matrícula</th>
+              <th>Setor Fixo</th>
+              <th>Telefone</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyMotoristas"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL DE SENHA -->
+<div class="modal-backdrop" id="modalSenha">
+  <div class="modal">
+    <h3>Senha para Exceção de Setor</h3>
+    <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+      Digite a senha para liberar motoristas de outros setores nesta escala:
+    </p>
+    <label>Senha</label>
+    <input type="password" id="inputSenhaExcecao" placeholder="Digite a senha..." />
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="fecharModalSenha()">Cancelar</button>
+      <button class="btn btn-warning" onclick="confirmarSenhaExcecao()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SENHA_EXCECAO = "1234"; // Altere aqui se quiser outra senha
+  const KEY_MOTORISTAS = "local_escala_motoristas_v1";
+  const KEY_ESCALAS = "local_escala_registros_v1";
+
+  let dbMotoristas = JSON.parse(localStorage.getItem(KEY_MOTORISTAS) || "[]");
+  let dbEscalas = JSON.parse(localStorage.getItem(KEY_ESCALAS) || "[]");
+  let setorAtual = "Linha";
+  let excecaoLiberada = false;
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const hoje = new Date().toISOString().split("T")[0];
+    document.getElementById("escData").value = hoje;
+    document.getElementById("histMes").value = hoje.slice(0, 7);
+    atualizarTudo();
+  });
+
+  function salvarLocalStorage() {
+    localStorage.setItem(KEY_MOTORISTAS, JSON.stringify(dbMotoristas));
+    localStorage.setItem(KEY_ESCALAS, JSON.stringify(dbEscalas));
+  }
+
+  function atualizarTudo() {
+    salvarLocalStorage();
+    atualizarContadoresSetores();
+    atualizarSelectMotoristasEscala();
+    renderizarEscalasDoDia();
+    renderizarMotoristas();
+    atualizarSelectHistorico();
+    renderizarHistorico();
+  }
+
+  function mudarAbaPrincipal(aba, btn) {
+    document.querySelectorAll(".main-tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    document.getElementById("sec-escala").classList.add("hidden");
+    document.getElementById("sec-historico").classList.add("hidden");
+    document.getElementById("sec-motoristas").classList.add("hidden");
+    document.getElementById("sec-" + aba).classList.remove("hidden");
+
+    if (aba === "historico") renderizarHistorico();
+  }
+
+  function selecionarSetor(setor, btn) {
+    setorAtual = setor;
+    excecaoLiberada = false;
+    atualizarVisualBarreira();
+
+    document.querySelectorAll(".sector-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    document.getElementById("tituloSetorAtual").textContent = setor;
+    document.getElementById("lblSetorBarreira").textContent = setor;
+    document.getElementById("lblSetorLista").textContent = setor;
+
+    atualizarSelectMotoristasEscala();
+    renderizarEscalasDoDia();
+  }
+
+  function alternarExcecao() {
+    if (excecaoLiberada) {
+      excecaoLiberada = false;
+      atualizarVisualBarreira();
+      atualizarSelectMotoristasEscala();
+      return;
+    }
+    document.getElementById("inputSenhaExcecao").value = "";
+    document.getElementById("modalSenha").classList.add("open");
+    setTimeout(() => document.getElementById("inputSenhaExcecao").focus(), 80);
+  }
+
+  function fecharModalSenha() {
+    document.getElementById("modalSenha").classList.remove("open");
+  }
+
+  function confirmarSenhaExcecao() {
+    const senha = document.getElementById("inputSenhaExcecao").value;
+    if (senha !== SENHA_EXCECAO) {
+      alert("Senha incorreta!");
+      return;
+    }
+    excecaoLiberada = true;
+    fecharModalSenha();
+    atualizarVisualBarreira();
+    atualizarSelectMotoristasEscala();
+  }
+
+  function atualizarVisualBarreira() {
+    const box = document.getElementById("barrierBox");
+    const txt = document.getElementById("barrierText");
+    const btn = document.getElementById("btnToggleExcecao");
+
+    if (excecaoLiberada) {
+      box.classList.add("unlocked");
+      txt.innerHTML = `Exceção Liberada: Todos os motoristas ativos estão visíveis para escalar em <strong>${setorAtual}</strong>.`;
+      btn.textContent = "Bloquear Novamente";
+      btn.className = "btn btn-danger btn-sm";
+    } else {
+      box.classList.remove("unlocked");
+      txt.innerHTML = `Barreira Ativa: Exibindo apenas motoristas ativos cadastrados no setor <strong>${setorAtual}</strong>.`;
+      btn.textContent = "Liberar Exceção (Senha)";
+      btn.className = "btn btn-warning btn-sm";
+    }
+  }
+
+  function atualizarContadoresSetores() {
+    ["Linha", "Escolar", "Universitário", "Especial"].forEach(s => {
+      const qtd = dbMotoristas.filter(m => m.Setor === s && m.Status === "Ativo").length;
+      document.getElementById("cnt-" + s).textContent = `${qtd} ativo(s)`;
+    });
+  }
+
+  function atualizarSelectMotoristasEscala() {
+    const sel = document.getElementById("escMotorista");
+    const dataSel = document.getElementById("escData").value;
+    const idsEscaladosHoje = new Set(
+      dbEscalas.filter(e => e.Data === dataSel).map(e => String(e.MotoristaID))
+    );
+
+    let lista = dbMotoristas.filter(m => m.Status === "Ativo");
+    if (!excecaoLiberada) {
+      lista = lista.filter(m => m.Setor === setorAtual);
+    }
+    lista.sort((a, b) => a.Nome.localeCompare(b.Nome));
+
+    if (lista.length === 0) {
+      sel.innerHTML = `<option value="">Nenhum motorista ativo disponível para este setor</option>`;
+      return;
+    }
+
+    sel.innerHTML = `<option value="">-- Selecione --</option>` + lista.map(m => {
+      const jaEscalado = idsEscaladosHoje.has(String(m.ID));
+      const tagSetor = m.Setor !== setorAtual ? ` [Setor: ${m.Setor} - Exceção]` : "";
+      const tagDia = jaEscalado ? " (Já escalado nesta data)" : "";
+      return `<option value="${m.ID}" ${jaEscalado ? "disabled" : ""}>${m.Nome}${m.Matricula ? ` #${m.Matricula}` : ""}${tagSetor}${tagDia}</option>`;
+    }).join("");
+  }
+
+  function salvarEscala(e) {
+    e.preventDefault();
+    const motId = document.getElementById("escMotorista").value;
+    const dataSel = document.getElementById("escData").value;
+    if (!motId || !dataSel) return alert("Preencha a data e o motorista.");
+
+    const motorista = dbMotoristas.find(m => String(m.ID) === String(motId));
+    if (!motorista) return alert("Motorista não encontrado.");
+    if (motorista.Status !== "Ativo") return alert(`Motorista está com status "${motorista.Status}".`);
+
+    const jaExisteNoDia = dbEscalas.some(
+      x => String(x.MotoristaID) === String(motId) && x.Data === dataSel
+    );
+    if (jaExisteNoDia) {
+      return alert(`${motorista.Nome} já possui escala lançada no dia ${formatarDataBR(dataSel)}.`);
+    }
+
+    let isExcecao = false;
+    if (motorista.Setor !== setorAtual) {
+      if (!excecaoLiberada) {
+        return alert(`Bloqueio de setor: ${motorista.Nome} é do setor ${motorista.Setor}.`);
       }
+      isExcecao = true;
+    }
 
-      // Barreira 1: Motorista inativo
-      if (motorista.Status !== "Ativo") {
-        return jsonResponse({ status: "error", message: `Bloqueado: ${motorista.Nome} está com status "${motorista.Status}".` });
-      }
+    dbEscalas.push({
+      ID: "ESC-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+      Data: dataSel,
+      MotoristaID: motorista.ID,
+      MotoristaNome: motorista.Nome,
+      SetorOrigem: motorista.Setor,
+      SetorEscala: setorAtual,
+      Turno: document.getElementById("escTurno").value,
+      Carro: document.getElementById("escCarro").value.trim(),
+      Rota: document.getElementById("escRota").value.trim(),
+      Excecao: isExcecao
+    });
 
-      // Barreira 2: Duplicidade na mesma data
-      const jaEscalado = escRows.find(x => String(x.MotoristaID) === String(esc.MotoristaID) && String(x.Data) === String(esc.Data));
-      if (jaEscalado) {
-        return jsonResponse({
-          status: "error",
-          message: `Bloqueado: ${motorista.Nome} já está escalado no dia ${formatarDataBR(esc.Data)} (Setor: ${jaEscalado.SetorEscala}).`
+    document.getElementById("escCarro").value = "";
+    document.getElementById("escRota").value = "";
+    atualizarTudo();
+  }
+
+  function excluirEscala(id) {
+    if (!confirm("Remover este lançamento da escala?")) return;
+    dbEscalas = dbEscalas.filter(x => String(x.ID) !== String(id));
+    atualizarTudo();
+  }
+
+  function renderizarEscalasDoDia() {
+    const dataSel = document.getElementById("escData").value;
+    document.getElementById("lblDataLista").textContent = formatarDataBR(dataSel);
+    atualizarSelectMotoristasEscala();
+
+    const lista = dbEscalas.filter(x => x.Data === dataSel && x.SetorEscala === setorAtual);
+    document.getElementById("totalEscaladosSetor").textContent = `${lista.length} registro(s)`;
+
+    const tbody = document.getElementById("tbodyEscalasDia");
+    if (lista.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Nenhuma escala lançada para ${setorAtual} nesta data.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = lista.map(item => `
+      <tr>
+        <td><strong>${item.MotoristaNome}</strong></td>
+        <td>
+          <span class="badge badge-${item.SetorOrigem}">${item.SetorOrigem}</span>
+          ${item.Excecao ? `<span class="badge badge-excecao">Exceção</span>` : ""}
+        </td>
+        <td>${item.Turno || "-"}</td>
+        <td>${item.Carro || "-"}</td>
+        <td>${item.Rota || "-"}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="excluirEscala('${item.ID}')">Excluir</button></td>
+      </tr>
+    `).join("");
+  }
+
+  function copiarWhatsApp() {
+    const dataSel = document.getElementById("escData").value;
+    const escalasDia = dbEscalas.filter(x => x.Data === dataSel);
+    if (escalasDia.length === 0) {
+      return alert("Não há escalas lançadas para esta data.");
+    }
+
+    let texto = `*ESCALA - ${formatarDataBR(dataSel)}*\n\n`;
+    ["Linha", "Escolar", "Universitário", "Especial"].forEach(setor => {
+      const doSetor = escalasDia.filter(x => x.SetorEscala === setor);
+      if (doSetor.length > 0) {
+        texto += `*${setor.toUpperCase()}*\n`;
+        doSetor.forEach(item => {
+          const carro = item.Carro ? ` | Carro: ${item.Carro}` : "";
+          const rota = item.Rota ? ` | ${item.Rota}` : "";
+          const exc = item.Excecao ? " (Exceção)" : "";
+          texto += `- ${item.MotoristaNome} (${item.Turno}${carro}${rota})${exc}\n`;
         });
+        texto += `\n`;
       }
+    });
 
-      // Barreira 3: Setor diferente exige senha
-      let isExcecao = "Não";
-      if (motorista.Setor !== esc.SetorEscala) {
-        if (!payload.senha || payload.senha !== SENHA_EXCECAO) {
-          return jsonResponse({
-            status: "auth_required",
-            message: `Bloqueio de Setor: ${motorista.Nome} pertence ao setor "${motorista.Setor}" e não pode ser escalado em "${esc.SetorEscala}" sem senha de autorização.`
-          });
+    navigator.clipboard.writeText(texto.trim()).then(() => {
+      alert("Resumo copiado para a área de transferência!");
+    });
+  }
+
+  function atualizarSelectHistorico() {
+    const sel = document.getElementById("histMotorista");
+    const anterior = sel.value;
+    const ordenados = [...dbMotoristas].sort((a, b) => a.Nome.localeCompare(b.Nome));
+    sel.innerHTML = `<option value="">-- Selecione um motorista --</option>` +
+      ordenados.map(m => `<option value="${m.ID}">${m.Nome} (${m.Setor})</option>`).join("");
+    if (anterior && ordenados.some(m => String(m.ID) === String(anterior))) {
+      sel.value = anterior;
+    }
+  }
+
+  function renderizarHistorico() {
+    const motId = document.getElementById("histMotorista").value;
+    const mes = document.getElementById("histMes").value;
+    const tbody = document.getElementById("tbodyHistorico");
+
+    if (!motId) {
+      document.getElementById("kpiDias").textContent = "0";
+      document.getElementById("kpiTotalEscalas").textContent = "0";
+      document.getElementById("kpiSetorOrigem").textContent = "-";
+      document.getElementById("kpiExcecoes").textContent = "0";
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Selecione um motorista para consultar os dias escalados.</td></tr>`;
+      return;
+    }
+
+    const mot = dbMotoristas.find(m => String(m.ID) === String(motId));
+    let registros = dbEscalas.filter(x => String(x.MotoristaID) === String(motId));
+    if (mes) {
+      registros = registros.filter(x => String(x.Data).startsWith(mes));
+    }
+    registros.sort((a, b) => String(b.Data).localeCompare(String(a.Data)));
+
+    const diasEscalados = new Set(registros.map(r => r.Data)).size;
+    const excecoes = registros.filter(r => r.Excecao).length;
+
+    document.getElementById("kpiDias").textContent = diasEscalados;
+    document.getElementById("kpiTotalEscalas").textContent = registros.length;
+    document.getElementById("kpiSetorOrigem").textContent = mot ? mot.Setor : "-";
+    document.getElementById("kpiExcecoes").textContent = excecoes;
+
+    if (registros.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Nenhum dia escalado encontrado para o filtro selecionado.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = registros.map(r => `
+      <tr>
+        <td><strong>${formatarDataBR(r.Data)}</strong></td>
+        <td><span class="badge badge-${r.SetorEscala}">${r.SetorEscala}</span></td>
+        <td>${r.Turno || "-"}</td>
+        <td>${r.Carro || "-"}</td>
+        <td>${r.Rota || "-"}</td>
+        <td>${r.Excecao ? '<span class="badge badge-excecao">Exceção</span>' : 'Normal'}</td>
+      </tr>
+    `).join("");
+  }
+
+  function salvarMotorista(e) {
+    e.preventDefault();
+    const id = document.getElementById("motId").value;
+    const dados = {
+      ID: id || ("MOT-" + Date.now() + "-" + Math.floor(Math.random() * 1000)),
+      Nome: document.getElementById("motNome").value.trim(),
+      Matricula: document.getElementById("motMatricula").value.trim(),
+      Telefone: document.getElementById("motTelefone").value.trim(),
+      Setor: document.getElementById("motSetor").value,
+      Status: document.getElementById("motStatus").value
+    };
+
+    if (!dados.Nome) return alert("Informe o nome do motorista.");
+
+    if (id) {
+      const idx = dbMotoristas.findIndex(x => String(x.ID) === String(id));
+      if (idx !== -1) dbMotoristas[idx] = dados;
+    } else {
+      dbMotoristas.push(dados);
+    }
+
+    limparFormMotorista();
+    atualizarTudo();
+  }
+
+  function editarMotorista(id) {
+    const m = dbMotoristas.find(x => String(x.ID) === String(id));
+    if (!m) return;
+    document.getElementById("motId").value = m.ID;
+    document.getElementById("motNome").value = m.Nome;
+    document.getElementById("motMatricula").value = m.Matricula || "";
+    document.getElementById("motTelefone").value = m.Telefone || "";
+    document.getElementById("motSetor").value = m.Setor;
+    document.getElementById("motStatus").value = m.Status;
+    document.getElementById("formMotTitulo").textContent = "Editar Motorista";
+    document.getElementById("btnCancelarEdicao").classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function limparFormMotorista() {
+    document.getElementById("motId").value = "";
+    document.getElementById("motNome").value = "";
+    document.getElementById("motMatricula").value = "";
+    document.getElementById("motTelefone").value = "";
+    document.getElementById("motSetor").value = "Linha";
+    document.getElementById("motStatus").value = "Ativo";
+    document.getElementById("formMotTitulo").textContent = "Cadastrar Motorista";
+    document.getElementById("btnCancelarEdicao").classList.add("hidden");
+  }
+
+  function excluirMotorista(id, nome) {
+    if (!confirm(`Excluir o motorista "${nome}" do cadastro?`)) return;
+    dbMotoristas = dbMotoristas.filter(x => String(x.ID) !== String(id));
+    atualizarTudo();
+  }
+
+  function renderizarMotoristas() {
+    const filtro = document.getElementById("filtroSetorMot").value;
+    let lista = [...dbMotoristas];
+    if (filtro !== "TODOS") {
+      lista = lista.filter(m => m.Setor === filtro);
+    }
+    lista.sort((a, b) => a.Nome.localeCompare(b.Nome));
+
+    document.getElementById("totalMotCount").textContent = lista.length;
+    const tbody = document.getElementById("tbodyMotoristas");
+
+    if (lista.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Nenhum motorista encontrado.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = lista.map(m => `
+      <tr>
+        <td><strong>${m.Nome}</strong></td>
+        <td>${m.Matricula || "-"}</td>
+        <td><span class="badge badge-${m.Setor}">${m.Setor}</span></td>
+        <td>${m.Telefone || "-"}</td>
+        <td><span class="badge ${m.Status === 'Ativo' ? 'badge-Ativo' : 'badge-Inativo'}">${m.Status}</span></td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="editarMotorista('${m.ID}')">Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="excluirMotorista('${m.ID}', '${m.Nome}')">Excluir</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  function exportarBackup() {
+    const payload = JSON.stringify({
+      motoristas: dbMotoristas,
+      escalas: dbEscalas,
+      exportadoEm: new Date().toISOString()
+    }, null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `backup-escala-motoristas-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importarBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!Array.isArray(parsed.motoristas) || !Array.isArray(parsed.escalas)) {
+          return alert("Arquivo de backup inválido.");
         }
-        isExcecao = "Sim (Autorizado)";
+        dbMotoristas = parsed.motoristas;
+        dbEscalas = parsed.escalas;
+        atualizarTudo();
+        alert("Backup importado com sucesso!");
+      } catch {
+        alert("Erro ao ler o arquivo JSON.");
       }
-
-      const newId = "ESC-" + new Date().getTime();
-      sheetEsc.appendRow([
-        newId,
-        esc.Data,
-        motorista.ID,
-        motorista.Nome,
-        esc.SetorEscala,
-        esc.Turno || "",
-        esc.Carro || "",
-        esc.Rota || "",
-        isExcecao
-      ]);
-
-      return jsonResponse({ status: "ok", message: "Escala registrada com sucesso!" });
-    }
-
-    // 5. EXCLUIR ESCALA
-    if (action === "deleteEscala") {
-      deleteRowById(sheetEsc, payload.id);
-      return jsonResponse({ status: "ok", message: "Escala removida." });
-    }
-
-    return jsonResponse({ status: "error", message: "Ação inválida." });
-  } catch (err) {
-    return jsonResponse({ status: "error", message: err.toString() });
-  } finally {
-    lock.releaseLock();
+    };
+    reader.readAsText(file);
+    event.target.value = "";
   }
-}
 
-function getOrCreateSheet(ss, name, headers) {
-  let sheet = ss.getSheetByName(name);
-  if (!sheet) {
-    sheet = ss.insertSheet(name);
-    sheet.appendRow(headers);
-    sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold");
-  } else if (sheet.getLastRow() === 0) {
-    sheet.appendRow(headers);
-    sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold");
+  function limparTudoLocalStorage() {
+    if (!confirm("Apagar todos os motoristas e escalas salvos neste navegador?")) return;
+    dbMotoristas = [];
+    dbEscalas = [];
+    localStorage.removeItem(KEY_MOTORISTAS);
+    localStorage.removeItem(KEY_ESCALAS);
+    atualizarTudo();
   }
-  return sheet;
-}
 
-function getRows(sheet) {
-  const data = sheet.getDataRange().getValues();
-  if (data.length <= 1) return [];
-  const headers = data[0];
-  const result = [];
-  for (let i = 1; i < data.length; i++) {
-    let obj = {};
-    for (let j = 0; j < headers.length; j++) {
-      let val = data[i][j];
-      if (val instanceof Date) {
-        val = Utilities.formatDate(val, Session.getScriptTimeZone(), "yyyy-MM-dd");
-      }
-      obj[headers[j]] = val;
-    }
-    result.push(obj);
+  function formatarDataBR(iso) {
+    if (!iso) return "--/--/----";
+    const partes = String(iso).split("-");
+    return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : iso;
   }
-  return result;
-}
-
-function deleteRowById(sheet, id) {
-  const rows = sheet.getDataRange().getValues();
-  for (let i = 1; i < rows.length; i++) {
-    if (String(rows[i][0]) === String(id)) {
-      sheet.deleteRow(i + 1);
-      break;
-    }
-  }
-}
-
-function formatarDataBR(isoDate) {
-  if (!isoDate) return "";
-  const p = String(isoDate).split("-");
-  return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : isoDate;
-}
-
-function jsonResponse(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}
+</script>
+</body>
+</html>
