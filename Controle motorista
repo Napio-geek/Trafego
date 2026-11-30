@@ -1,0 +1,188 @@
+// =======================================================
+// CONFIGURAÇÃO DO SISTEMA DE ESCALA - GOOGLE APPS SCRIPT
+// =======================================================
+const SENHA_EXCECAO = "atlantico2026"; // <-- ALTERE SUA SENHA AQUI
+
+function doGet(e) {
+  return handleRequest(e);
+}
+
+function doPost(e) {
+  return handleRequest(e);
+}
+
+function handleRequest(e) {
+  const lock = LockService.getScriptLock();
+  lock.tryLock(10000);
+
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheetMot = getOrCreateSheet(ss, "Motoristas", ["ID", "Nome", "Matricula", "Telefone", "Setor", "Status"]);
+    const sheetEsc = getOrCreateSheet(ss, "Escalas", ["ID", "Data", "MotoristaID", "MotoristaNome", "SetorEscala", "Turno", "Carro", "Rota", "Excecao"]);
+
+    let payload = {};
+    if (e.postData && e.postData.contents) {
+      payload = JSON.parse(e.postData.contents);
+    } else if (e.parameter) {
+      payload = e.parameter;
+    }
+
+    const action = payload.action || "getAll";
+
+    // 1. BUSCAR TODOS OS DADOS
+    if (action === "getAll") {
+      return jsonResponse({
+        status: "ok",
+        motoristas: getRows(sheetMot),
+        escalas: getRows(sheetEsc)
+      });
+    }
+
+    // 2. CADASTRAR OU ATUALIZAR MOTORISTA
+    if (action === "saveMotorista") {
+      const m = payload.data;
+      const rows = sheetMot.getDataRange().getValues();
+      let updated = false;
+
+      if (m.ID) {
+        for (let i = 1; i < rows.length; i++) {
+          if (String(rows[i][0]) === String(m.ID)) {
+            sheetMot.getRange(i + 1, 1, 1, 6).setValues([[m.ID, m.Nome, m.Matricula, m.Telefone, m.Setor, m.Status]]);
+            updated = true;
+            break;
+          }
+        }
+      }
+
+      if (!updated) {
+        const newId = "MOT-" + new Date().getTime();
+        sheetMot.appendRow([newId, m.Nome, m.Matricula, m.Telefone, m.Setor, m.Status || "Ativo"]);
+      }
+
+      return jsonResponse({ status: "ok", message: "Motorista salvo com sucesso!" });
+    }
+
+    // 3. EXCLUIR MOTORISTA
+    if (action === "deleteMotorista") {
+      deleteRowById(sheetMot, payload.id);
+      return jsonResponse({ status: "ok", message: "Motorista removido." });
+    }
+
+    // 4. SALVAR ESCALA (COM BARREIRAS DE DUPLICIDADE E SENHA)
+    if (action === "saveEscala") {
+      const esc = payload.data;
+      const motRows = getRows(sheetMot);
+      const escRows = getRows(sheetEsc);
+
+      const motorista = motRows.find(x => String(x.ID) === String(esc.MotoristaID));
+      if (!motorista) {
+        return jsonResponse({ status: "error", message: "Motorista não encontrado no banco." });
+      }
+
+      // Barreira 1: Motorista inativo
+      if (motorista.Status !== "Ativo") {
+        return jsonResponse({ status: "error", message: `Bloqueado: ${motorista.Nome} está com status "${motorista.Status}".` });
+      }
+
+      // Barreira 2: Duplicidade na mesma data
+      const jaEscalado = escRows.find(x => String(x.MotoristaID) === String(esc.MotoristaID) && String(x.Data) === String(esc.Data));
+      if (jaEscalado) {
+        return jsonResponse({
+          status: "error",
+          message: `Bloqueado: ${motorista.Nome} já está escalado no dia ${formatarDataBR(esc.Data)} (Setor: ${jaEscalado.SetorEscala}).`
+        });
+      }
+
+      // Barreira 3: Setor diferente exige senha
+      let isExcecao = "Não";
+      if (motorista.Setor !== esc.SetorEscala) {
+        if (!payload.senha || payload.senha !== SENHA_EXCECAO) {
+          return jsonResponse({
+            status: "auth_required",
+            message: `Bloqueio de Setor: ${motorista.Nome} pertence ao setor "${motorista.Setor}" e não pode ser escalado em "${esc.SetorEscala}" sem senha de autorização.`
+          });
+        }
+        isExcecao = "Sim (Autorizado)";
+      }
+
+      const newId = "ESC-" + new Date().getTime();
+      sheetEsc.appendRow([
+        newId,
+        esc.Data,
+        motorista.ID,
+        motorista.Nome,
+        esc.SetorEscala,
+        esc.Turno || "",
+        esc.Carro || "",
+        esc.Rota || "",
+        isExcecao
+      ]);
+
+      return jsonResponse({ status: "ok", message: "Escala registrada com sucesso!" });
+    }
+
+    // 5. EXCLUIR ESCALA
+    if (action === "deleteEscala") {
+      deleteRowById(sheetEsc, payload.id);
+      return jsonResponse({ status: "ok", message: "Escala removida." });
+    }
+
+    return jsonResponse({ status: "error", message: "Ação inválida." });
+  } catch (err) {
+    return jsonResponse({ status: "error", message: err.toString() });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function getOrCreateSheet(ss, name, headers) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.appendRow(headers);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold");
+  } else if (sheet.getLastRow() === 0) {
+    sheet.appendRow(headers);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold");
+  }
+  return sheet;
+}
+
+function getRows(sheet) {
+  const data = sheet.getDataRange().getValues();
+  if (data.length <= 1) return [];
+  const headers = data[0];
+  const result = [];
+  for (let i = 1; i < data.length; i++) {
+    let obj = {};
+    for (let j = 0; j < headers.length; j++) {
+      let val = data[i][j];
+      if (val instanceof Date) {
+        val = Utilities.formatDate(val, Session.getScriptTimeZone(), "yyyy-MM-dd");
+      }
+      obj[headers[j]] = val;
+    }
+    result.push(obj);
+  }
+  return result;
+}
+
+function deleteRowById(sheet, id) {
+  const rows = sheet.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]) === String(id)) {
+      sheet.deleteRow(i + 1);
+      break;
+    }
+  }
+}
+
+function formatarDataBR(isoDate) {
+  if (!isoDate) return "";
+  const p = String(isoDate).split("-");
+  return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : isoDate;
+}
+
+function jsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
