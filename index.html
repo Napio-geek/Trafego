@@ -46,7 +46,6 @@
       padding-bottom: 36px;
     }
 
-    /* Cabeçalho */
     header {
       background: var(--teal-dark);
       color: #ffffff;
@@ -133,7 +132,6 @@
 
     .container { max-width: 1520px; margin: 12px auto 0; padding: 0 14px; }
 
-    /* Barra de resumo única */
     .summary-bar {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -256,7 +254,6 @@
     }
     .traf-box span { color: var(--teal-dark); font-weight: 700; }
 
-    /* Seções internas */
     .card-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -332,7 +329,7 @@
     .kpi-box span { font-size: 0.76rem; font-weight: 700; color: var(--muted); }
 
     /* ========================================================= */
-    /* NOVA ABA: ESCALA URBANA SÃO FRANCISCO DO CONDE (PDF)      */
+    /* ESCALA URBANA — MANHÃ E TARDE SEM CORTE                   */
     /* ========================================================= */
     .urb-toolbar {
       display: flex;
@@ -344,7 +341,45 @@
       border: 1px solid var(--teal);
       border-radius: 8px;
       padding: 10px 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+    }
+
+    .turn-legend-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .turn-badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .turn-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .turn-chip input {
+      width: 145px;
+      padding: 3px 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
     }
 
     .urb-sheet {
@@ -360,13 +395,7 @@
       align-items: center;
       border-bottom: 2px solid var(--teal-dark);
       padding-bottom: 8px;
-      margin-bottom: 12px;
-    }
-
-    .urb-sheet-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      margin-bottom: 14px;
     }
 
     .urb-logo-badge {
@@ -377,31 +406,20 @@
       align-items: center;
     }
 
-    .urb-sheet-title {
-      text-align: center;
-      flex: 1;
-    }
+    .urb-sheet-title { text-align: center; flex: 1; }
     .urb-sheet-title h3 {
-      font-size: 1rem;
+      font-size: 1.05rem;
       font-weight: 800;
       color: var(--teal-dark);
       text-transform: uppercase;
-      letter-spacing: 0.03em;
     }
-    .urb-sheet-title p {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--text-sub);
-    }
+    .urb-sheet-title p { font-size: 0.82rem; font-weight: 700; color: var(--text-sub); }
 
-    .urb-lines-grid {
+    /* 1 coluna ampla na tela para leitura confortável sem apertar o turno da tarde */
+    .urb-lines-stack {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    @media (max-width: 1050px) {
-      .urb-lines-grid { grid-template-columns: 1fr; }
+      grid-template-columns: 1fr;
+      gap: 12px;
     }
 
     .line-card {
@@ -416,84 +434,131 @@
       background: var(--teal-dark);
       color: #ffffff;
       font-weight: 800;
-      font-size: 0.78rem;
-      padding: 4px 8px;
+      font-size: 0.82rem;
+      padding: 5px 10px;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
       display: flex;
       justify-content: space-between;
+      align-items: center;
     }
 
-    .line-tbl {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.74rem;
+    .shifts-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
     }
-    .line-tbl th, .line-tbl td {
-      border: 1px solid #94a3b8;
-      padding: 3px 4px;
-      text-align: center;
-      vertical-align: middle;
+
+    @media (max-width: 920px) {
+      .shifts-split { grid-template-columns: 1fr; }
     }
-    .line-tbl th {
-      background: #e2e8f0;
+
+    .shift-block {
+      padding: 7px 9px;
+    }
+
+    .shift-block.manha {
+      background: #f8fcfc;
+      border-right: 1.5px solid #94a3b8;
+    }
+
+    .shift-block.tarde {
+      background: #fafbff;
+    }
+
+    @media (max-width: 920px) {
+      .shift-block.manha {
+        border-right: none;
+        border-bottom: 1.5px solid #94a3b8;
+      }
+    }
+
+    .shift-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .shift-label {
+      font-size: 0.76rem;
       font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .lbl-manha { background: var(--teal-soft); color: var(--teal-dark); }
+    .lbl-tarde { background: #e0e7ff; color: #1e3a8a; }
+
+    .shift-range-input {
+      width: 155px !important;
+      padding: 2px 6px !important;
+      font-size: 0.75rem !important;
+      font-weight: 700 !important;
+      text-align: right;
+    }
+
+    .shift-fields-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .sf label {
       font-size: 0.68rem;
-      color: #0f172a;
+      margin-bottom: 2px;
+      color: var(--text-sub);
     }
-    .line-tbl th.th-t1 { background: #dff1f2; color: var(--teal-dark); }
-    .line-tbl th.th-t2 { background: #e0e7ff; color: #1e3a8a; }
 
-    .line-tbl input, .line-tbl select {
-      padding: 2px 3px;
-      font-size: 0.74rem;
+    .sf input, .sf select {
+      padding: 4px 6px;
+      font-size: 0.78rem;
       font-weight: 700;
-      border: 1px solid #cbd5e1;
-      border-radius: 3px;
-      text-align: center;
-      height: 24px;
+      height: 28px;
     }
 
-    .horarios-strip {
-      background: #f8fafc;
-      border-top: 1px solid #94a3b8;
-      padding: 4px 8px;
-      font-size: 0.71rem;
+    .horarios-line {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 4px 7px;
     }
-    .horarios-row {
+
+    .h-row {
       display: flex;
       align-items: center;
       gap: 6px;
+      font-size: 0.73rem;
     }
-    .horarios-row strong {
-      min-width: 118px;
-      text-align: left;
+    .h-row strong {
+      min-width: 122px;
       color: var(--teal-dark);
-      font-size: 0.69rem;
+      font-size: 0.71rem;
     }
-    .horarios-row input {
+    .h-row input {
       border: none;
-      background: transparent;
-      font-weight: 700;
-      font-size: 0.72rem;
-      color: #0f172a;
       padding: 1px 4px;
-      text-align: left;
-      height: auto;
+      font-size: 0.75rem;
+      font-weight: 700;
+      height: 22px;
+      background: transparent;
     }
-    .horarios-row input:focus {
-      background: #ffffff;
-      border: 1px solid var(--teal);
+    .h-row input:focus {
+      background: #f1f5f9;
+      outline: 1px solid var(--teal);
     }
 
     .urb-footer-grid {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 14px;
       break-inside: avoid;
     }
 
@@ -510,10 +575,10 @@
     .f-box-hdr {
       background: #334155;
       color: #ffffff;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 800;
       text-align: center;
-      padding: 3px 4px;
+      padding: 4px;
       text-transform: uppercase;
     }
     .f-box-hdr.hdr-red-f { background: #991b1b; }
@@ -522,7 +587,7 @@
       border: none;
       resize: vertical;
       min-height: 76px;
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       font-weight: 700;
       text-align: center;
       padding: 5px;
@@ -530,7 +595,6 @@
       text-transform: uppercase;
     }
 
-    /* Modais */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -557,16 +621,13 @@
     .check-line { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 600; margin-top: 6px; }
     .check-line input { width: auto; }
     .modal-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
-
     .hidden { display: none !important; }
 
-    /* ========================================================= */
-    /* REGRAS DE IMPRESSÃO / EXPORTAÇÃO PDF EM 1 FOLHA A4        */
-    /* ========================================================= */
+    /* Impressão / PDF sem cortes */
     @media print {
       @page {
         size: A4 portrait;
-        margin: 6mm;
+        margin: 8mm;
       }
       body {
         background: #ffffff !important;
@@ -574,7 +635,7 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      header, .summary-bar, .urb-toolbar, #sec-quadro, #sec-escala, #sec-historico, #sec-motoristas {
+      header, .summary-bar, .urb-toolbar, .turn-legend-bar, #sec-quadro, #sec-escala, #sec-historico, #sec-motoristas {
         display: none !important;
       }
       .container {
@@ -589,51 +650,38 @@
         border: none !important;
         padding: 0 !important;
       }
-      .urb-sheet-header {
-        margin-bottom: 6px !important;
-        padding-bottom: 4px !important;
+      .urb-lines-stack {
+        gap: 8px !important;
       }
-      .urb-lines-grid {
+      .shifts-split {
         grid-template-columns: 1fr 1fr !important;
-        gap: 6px !important;
       }
-      .line-card-title {
-        padding: 2px 6px !important;
-        font-size: 0.7rem !important;
+      .shift-block {
+        padding: 5px 7px !important;
       }
-      .line-tbl th, .line-tbl td {
-        padding: 2px 2px !important;
-        font-size: 0.64rem !important;
-      }
-      .line-tbl input, .line-tbl select {
+      .sf input, .sf select {
         border: none !important;
         background: transparent !important;
         appearance: none !important;
         -webkit-appearance: none !important;
         padding: 0 !important;
         height: auto !important;
-        font-size: 0.66rem !important;
+        font-size: 0.72rem !important;
         color: #000000 !important;
       }
-      .horarios-strip {
-        padding: 2px 6px !important;
+      .shift-range-input {
+        border: none !important;
+        background: transparent !important;
+        font-size: 0.7rem !important;
+        width: auto !important;
       }
-      .horarios-row strong, .horarios-row input {
-        font-size: 0.63rem !important;
-      }
-      .urb-footer-grid {
-        grid-template-columns: repeat(6, 1fr) !important;
-        gap: 5px !important;
-        margin-top: 6px !important;
-      }
-      .f-box-hdr {
-        font-size: 0.62rem !important;
-        padding: 2px !important;
+      .h-row input {
+        font-size: 0.68rem !important;
+        height: auto !important;
       }
       .f-box textarea {
-        min-height: 54px !important;
-        font-size: 0.64rem !important;
-        padding: 3px !important;
+        min-height: 56px !important;
+        font-size: 0.68rem !important;
         resize: none !important;
       }
     }
@@ -690,9 +738,7 @@
     <div class="stat"><span>Retenção</span><strong class="c-red" id="sRet">0</strong></div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- MODO 1: QUADRO DA FROTA                                   -->
-  <!-- ========================================================= -->
+  <!-- MODO 1: QUADRO DA FROTA -->
   <section id="sec-quadro">
     <div class="grid-board">
       <div class="col-gap">
@@ -770,50 +816,66 @@
     </div>
   </section>
 
-  <!-- ========================================================= -->
-  <!-- MODO 2: ESCALA URBANA SÃO FRANCISCO DO CONDE (PDF)        -->
-  <!-- ========================================================= -->
+  <!-- MODO 2: ESCALA URBANA (MANHÃ E TARDE + PDF) -->
   <section id="sec-urbana-pdf" class="hidden">
     <div class="urb-toolbar">
       <div>
-        <strong style="color:var(--teal-dark); font-size:0.92rem;">Escala Diária Urbano — São Francisco do Conde</strong>
-        <div style="font-size:0.78rem; color:var(--text-sub);">Preencha os motoristas dos Turnos 1 e 2, sincronize com o sistema e gere o PDF limpo em 1 folha A4.</div>
+        <strong style="color:var(--teal-dark); font-size:0.92rem;">Escala Diária Urbano — Turno Manhã &amp; Turno Tarde</strong>
+        <div style="font-size:0.78rem; color:var(--text-sub);">Preencha os turnos sem corte, defina as faixas de horário e exporte o PDF limpo.</div>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:6px;">
         <button class="btn btn-light" onclick="copiarDiaAnteriorUrbana()">Copiar Dia Anterior</button>
         <button class="btn btn-primary" onclick="sincronizarUrbanaComPainel()">Sincronizar com Escala &amp; Quadro</button>
         <button class="btn btn-light" onclick="copiarWhatsAppUrbana()">Texto WhatsApp</button>
-        <button class="btn btn-teal" onclick="imprimirPdfUrbana()">Gerar PDF / Imprimir (A4)</button>
+        <button class="btn btn-teal" onclick="imprimirPdfUrbana()">Gerar PDF / Imprimir</button>
+      </div>
+    </div>
+
+    <div class="turn-legend-bar">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <label style="margin:0; font-size:0.78rem; color:var(--text);">Tipo de Escala:</label>
+        <select id="urbTipoDia" style="width:auto; padding:4px 8px; font-size:0.8rem; font-weight:700;" onchange="changeTipoDiaUrbana()">
+          <option value="SEG_SEX">Segunda a Sexta</option>
+          <option value="SABADO">Sábado</option>
+          <option value="DOM_FERIADO">Domingo / Feriado</option>
+        </select>
+      </div>
+
+      <div class="turn-badge-group">
+        <div class="turn-chip">
+          <span class="shift-label lbl-manha">Turno Manhã</span>
+          <input type="text" id="padraoManha" oninput="updatePadraoTurnos()" placeholder="Ex: 06:00 às 13:00" />
+        </div>
+        <div class="turn-chip">
+          <span class="shift-label lbl-tarde">Turno Tarde</span>
+          <input type="text" id="padraoTarde" oninput="updatePadraoTurnos()" placeholder="Ex: 13:00 às 19:00" />
+        </div>
       </div>
     </div>
 
     <div class="urb-sheet" id="urbPrintableArea">
       <div class="urb-sheet-header">
-        <div class="urb-sheet-brand">
-          <div class="urb-logo-badge">
-            <svg viewBox="0 0 245 48" style="height:24px; width:auto;" xmlns="http://www.w3.org/2000/svg">
-              <g transform="translate(24, 24)">
-                <path d="M 0 -19 A 19 19 0 1 1 -15.4 11.1" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
-                <path d="M -17.5 5.5 A 19 19 0 0 1 -7.5 -17.5" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
-                <polygon points="1,-12 10,8 1,4 -8,8" fill="#ffffff"/>
-              </g>
-              <text x="52" y="32" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-style="italic" font-size="25" letter-spacing="1.2">ATLÂNTICO</text>
-            </svg>
-          </div>
+        <div class="urb-logo-badge">
+          <svg viewBox="0 0 245 48" style="height:24px; width:auto;" xmlns="http://www.w3.org/2000/svg">
+            <g transform="translate(24, 24)">
+              <path d="M 0 -19 A 19 19 0 1 1 -15.4 11.1" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
+              <path d="M -17.5 5.5 A 19 19 0 0 1 -7.5 -17.5" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
+              <polygon points="1,-12 10,8 1,4 -8,8" fill="#ffffff"/>
+            </g>
+            <text x="52" y="32" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-style="italic" font-size="25" letter-spacing="1.2">ATLÂNTICO</text>
+          </svg>
         </div>
         <div class="urb-sheet-title">
           <h3>Escala Atlântico Urbano — São Francisco do Conde</h3>
           <p id="urbHeaderDateLabel">Data: --/--/----</p>
         </div>
-        <div style="font-size:0.74rem; font-weight:700; color:var(--muted); text-align:right;">
-          Operação Urbana<br/>SFC / BA
+        <div style="font-size:0.75rem; font-weight:700; color:var(--muted); text-align:right;" id="urbHeaderTipoLabel">
+          Segunda a Sexta
         </div>
       </div>
 
-      <!-- Grade das 8 Linhas Urbanas -->
-      <div class="urb-lines-grid" id="urbLinesContainer"></div>
+      <div class="urb-lines-stack" id="urbLinesContainer"></div>
 
-      <!-- Rodapé: Ferista, Folguista, Horário Reserva, Folga, Carros Reserva, Carros Retido -->
       <div class="urb-footer-grid">
         <div class="f-box">
           <div class="f-box-hdr">Ferista</div>
@@ -843,9 +905,7 @@
     </div>
   </section>
 
-  <!-- ========================================================= -->
-  <!-- MODO 3: ESCALA GERAL COM BARREIRAS                        -->
-  <!-- ========================================================= -->
+  <!-- MODO 3: ESCALA GERAL -->
   <section id="sec-escala" class="hidden">
     <div class="card-box">
       <h2>
@@ -880,8 +940,8 @@
         <div>
           <label>Turno *</label>
           <select id="fTurno" required>
-            <option value="Turno 1">Turno 1 (Manhã)</option>
-            <option value="Turno 2">Turno 2 (Tarde/Noite)</option>
+            <option value="Manhã">Manhã</option>
+            <option value="Tarde">Tarde</option>
             <option value="Integral">Integral</option>
           </select>
         </div>
@@ -913,9 +973,7 @@
     </div>
   </section>
 
-  <!-- ========================================================= -->
-  <!-- MODO 4: HISTÓRICO DE DIAS                                 -->
-  <!-- ========================================================= -->
+  <!-- MODO 4: HISTÓRICO DE DIAS -->
   <section id="sec-historico" class="hidden">
     <div class="card-box">
       <h2>Histórico e Dias Escalados por Motorista</h2>
@@ -958,9 +1016,7 @@
     </div>
   </section>
 
-  <!-- ========================================================= -->
-  <!-- MODO 5: CADASTRO DE MOTORISTAS                            -->
-  <!-- ========================================================= -->
+  <!-- MODO 5: CADASTRO DE MOTORISTAS -->
   <section id="sec-motoristas" class="hidden">
     <div class="card-box">
       <h2 id="hFormMot">Cadastrar Motorista</h2>
@@ -1021,7 +1077,7 @@
   </section>
 </div>
 
-<!-- MODAL CARRO -->
+<!-- MODAIS -->
 <div class="modal-backdrop" id="modalCar">
   <div class="modal-card">
     <h3 id="mcTitle">Veículo</h3>
@@ -1042,8 +1098,8 @@
     <div class="field">
       <label>Turno</label>
       <select id="mcTurno">
-        <option value="Turno 1">Turno 1</option>
-        <option value="Turno 2">Turno 2</option>
+        <option value="Manhã">Manhã</option>
+        <option value="Tarde">Tarde</option>
         <option value="Integral">Integral</option>
       </select>
     </div>
@@ -1066,7 +1122,6 @@
   </div>
 </div>
 
-<!-- MODAL RETENÇÃO -->
 <div class="modal-backdrop" id="modalRet">
   <div class="modal-card">
     <h3>Retenção</h3>
@@ -1083,7 +1138,6 @@
   </div>
 </div>
 
-<!-- MODAL SENHA -->
 <div class="modal-backdrop" id="modalPwd">
   <div class="modal-card">
     <h3>Senha para Exceção de Setor</h3>
@@ -1100,169 +1154,70 @@
 <script>
   const LOGO_IMG_URL = "";
   const SENHA_EXCECAO = "1234";
-  const STORE_KEY = "atlantico_frota_escala_urbana_v3";
+  const STORE_KEY = "atlantico_frota_escala_urbana_v4";
 
-  // Modelo das 8 linhas urbanas extraídas do PDF "Escala 01.12.2026.pdf"
+  const FAIXAS_PADRAO_TIPO = {
+    SEG_SEX: { label: "Segunda a Sexta", manha: "06:00 às 13:30", tarde: "13:00 às 19:00" },
+    SABADO: { label: "Sábado", manha: "06:00 às 12:30", tarde: "12:30 às 18:30" },
+    DOM_FERIADO: { label: "Domingo / Feriado", manha: "06:30 às 12:30", tarde: "12:30 às 18:00" }
+  };
+
   const URBANA_TEMPLATE_LINHAS = [
     {
-      id: "l1",
-      titulo: "SANTA ELISA/CAMPINAS - ROSEIRA",
-      pos: "1",
-      carroProg: "8824148",
-      carroReal: "",
-      saidaGaragem: "6:00",
-      horarioTerminal: "6:20",
-      trocaTurno: "13:30",
-      mot1: "SANDRO",
-      matr1: "",
-      carroProg2: "8824148",
-      horario2: "13:30 - 19:00",
-      mot2: "P.HENRIQUE",
-      matr2: "",
-      labelIda: "SAÍDA DE S. ELISA:",
-      horariosIda: "6:20  |  9:00  |  13:00  |  15:30  |  18:00",
-      labelVolta: "SAÍDA ROSEIRA:",
-      horariosVolta: "7:30  |  11:00  |  14:00  |  17:00"
+      id: "l1", titulo: "SANTA ELISA/CAMPINAS - ROSEIRA", pos: "1",
+      carroProgManha: "8824148", carroRealManha: "", saidaGaragem: "6:00", trocaTurno: "13:30", motManha: "SANDRO", matrManha: "",
+      carroProgTarde: "8824148", carroRealTarde: "", faixaManha: "06:00 às 13:30", faixaTarde: "13:30 às 19:00", motTarde: "P.HENRIQUE", matrTarde: "",
+      labelIda: "SAÍDA DE S. ELISA:", horariosIda: "6:20  |  9:00  |  13:00  |  15:30  |  18:00",
+      labelVolta: "SAÍDA ROSEIRA:", horariosVolta: "7:30  |  11:00  |  14:00  |  17:00"
     },
     {
-      id: "l2",
-      titulo: "CURUPEBA/SOCORRO - SEDE",
-      pos: "1",
-      carroProg: "8824156",
-      carroReal: "",
-      saidaGaragem: "6:00",
-      horarioTerminal: "6:10",
-      trocaTurno: "13:00",
-      mot1: "ROQUE",
-      matr1: "",
-      carroProg2: "8824156",
-      horario2: "13:00 - 19:00",
-      mot2: "MARCOS",
-      matr2: "",
-      labelIda: "SAÍDA CURUPEBA:",
-      horariosIda: "6:10  |  9:00  |  13:00  |  15:40",
-      labelVolta: "SAÍDA SEDE:",
-      horariosVolta: "7:30  |  11:40  |  14:10  |  17:00"
+      id: "l2", titulo: "CURUPEBA/SOCORRO - SEDE", pos: "1",
+      carroProgManha: "8824156", carroRealManha: "", saidaGaragem: "6:00", trocaTurno: "13:00", motManha: "ROQUE", matrManha: "",
+      carroProgTarde: "8824156", carroRealTarde: "", faixaManha: "06:00 às 13:00", faixaTarde: "13:00 às 19:00", motTarde: "MARCOS", matrTarde: "",
+      labelIda: "SAÍDA CURUPEBA:", horariosIda: "6:10  |  9:00  |  13:00  |  15:40",
+      labelVolta: "SAÍDA SEDE:", horariosVolta: "7:30  |  11:40  |  14:10  |  17:00"
     },
     {
-      id: "l3",
-      titulo: "SANTO ESTEVÃO - SEDE",
-      pos: "1",
-      carroProg: "8824147",
-      carroReal: "",
-      saidaGaragem: "6:00",
-      horarioTerminal: "6:10",
-      trocaTurno: "",
-      mot1: "RAILTON",
-      matr1: "",
-      carroProg2: "8824147",
-      horario2: "19:00",
-      mot2: "CARLOS",
-      matr2: "",
-      labelIda: "SAÍDA S. ESTEVÃO:",
-      horariosIda: "6:10  |  10:00  |  15:00",
-      labelVolta: "SAÍDA SEDE:",
-      horariosVolta: "7:50  |  12:30  |  17:30"
+      id: "l3", titulo: "SANTO ESTEVÃO - SEDE", pos: "1",
+      carroProgManha: "8824147", carroRealManha: "", saidaGaragem: "6:00", trocaTurno: "", motManha: "RAILTON", matrManha: "",
+      carroProgTarde: "8824147", carroRealTarde: "", faixaManha: "06:00 às 13:00", faixaTarde: "13:00 às 19:00", motTarde: "CARLOS", matrTarde: "",
+      labelIda: "SAÍDA S. ESTEVÃO:", horariosIda: "6:10  |  10:00  |  15:00",
+      labelVolta: "SAÍDA SEDE:", horariosVolta: "7:50  |  12:30  |  17:30"
     },
     {
-      id: "l4",
-      titulo: "SEDE - FERROLHO",
-      pos: "2",
-      carroProg: "8824155",
-      carroReal: "",
-      saidaGaragem: "6:00",
-      horarioTerminal: "6:20",
-      trocaTurno: "",
-      mot1: "A.CESAR",
-      matr1: "",
-      carroProg2: "8824155",
-      horario2: "19:00",
-      mot2: "RODRIGO",
-      matr2: "",
-      labelIda: "SAÍDA SEDE:",
-      horariosIda: "6:20  |  10:00  |  15:00",
-      labelVolta: "SAÍDA FERROLHO:",
-      horariosVolta: "7:50  |  12:30  |  17:30"
+      id: "l4", titulo: "SEDE - FERROLHO", pos: "2",
+      carroProgManha: "8824155", carroRealManha: "", saidaGaragem: "6:00", trocaTurno: "", motManha: "A.CESAR", matrManha: "",
+      carroProgTarde: "8824155", carroRealTarde: "", faixaManha: "06:00 às 13:00", faixaTarde: "13:00 às 19:00", motTarde: "RODRIGO", matrTarde: "",
+      labelIda: "SAÍDA SEDE:", horariosIda: "6:20  |  10:00  |  15:00",
+      labelVolta: "SAÍDA FERROLHO:", horariosVolta: "7:50  |  12:30  |  17:30"
     },
     {
-      id: "l5",
-      titulo: "FERROLHO - SEDE",
-      pos: "1",
-      carroProg: "8824151",
-      carroReal: "",
-      saidaGaragem: "6:00",
-      horarioTerminal: "6:20",
-      trocaTurno: "12:30",
-      mot1: "GILMAR",
-      matr1: "",
-      carroProg2: "8824151",
-      horario2: "12:30 - 19:00",
-      mot2: "IVAN",
-      matr2: "",
-      labelIda: "SAÍDA FERROLHO:",
-      horariosIda: "6:20  |  10:00  |  15:00",
-      labelVolta: "SAÍDA SEDE:",
-      horariosVolta: "7:50  |  12:30  |  17:30"
+      id: "l5", titulo: "FERROLHO - SEDE", pos: "1",
+      carroProgManha: "8824151", carroRealManha: "", saidaGaragem: "6:00", trocaTurno: "12:30", motManha: "GILMAR", matrManha: "",
+      carroProgTarde: "8824151", carroRealTarde: "", faixaManha: "06:00 às 12:30", faixaTarde: "12:30 às 19:00", motTarde: "IVAN", matrTarde: "",
+      labelIda: "SAÍDA FERROLHO:", horariosIda: "6:20  |  10:00  |  15:00",
+      labelVolta: "SAÍDA SEDE:", horariosVolta: "7:50  |  12:30  |  17:30"
     },
     {
-      id: "l6",
-      titulo: "SEDE - SANTO ESTEVÃO",
-      pos: "2",
-      carroProg: "8824153",
-      carroReal: "",
-      saidaGaragem: "6:00",
-      horarioTerminal: "6:10",
-      trocaTurno: "12:40",
-      mot1: "ANDERSON",
-      matr1: "",
-      carroProg2: "8824153",
-      horario2: "12:40 - 19:00",
-      mot2: "MAURICIO",
-      matr2: "",
-      labelIda: "SAÍDA SEDE:",
-      horariosIda: "6:10  |  10:00  |  15:00",
-      labelVolta: "SAÍDA S. ESTEVÃO:",
-      horariosVolta: "7:50  |  12:30  |  17:30"
+      id: "l6", titulo: "SEDE - SANTO ESTEVÃO", pos: "2",
+      carroProgManha: "8824153", carroRealManha: "", saidaGaragem: "6:00", trocaTurno: "12:40", motManha: "ANDERSON", matrManha: "",
+      carroProgTarde: "8824153", carroRealTarde: "", faixaManha: "06:00 às 12:40", faixaTarde: "12:40 às 19:00", motTarde: "MAURICIO", matrTarde: "",
+      labelIda: "SAÍDA SEDE:", horariosIda: "6:10  |  10:00  |  15:00",
+      labelVolta: "SAÍDA S. ESTEVÃO:", horariosVolta: "7:50  |  12:30  |  17:30"
     },
     {
-      id: "l7",
-      titulo: "SEDE - COROADO",
-      pos: "1",
-      carroProg: "8824150",
-      carroReal: "",
-      saidaGaragem: "6:00",
-      horarioTerminal: "6:20",
-      trocaTurno: "12:40",
-      mot1: "REGIVALDO",
-      matr1: "",
-      carroProg2: "8824150",
-      horario2: "12:40 - 19:00",
-      mot2: "JULIVAL",
-      matr2: "",
-      labelIda: "SAÍDA SEDE:",
-      horariosIda: "6:20  |  9:30  |  14:00  |  17:00",
-      labelVolta: "SAÍDA COROADO:",
-      horariosVolta: "8:00  |  12:00  |  15:30  |  18:00"
+      id: "l7", titulo: "SEDE - COROADO", pos: "1",
+      carroProgManha: "8824150", carroRealManha: "", saidaGaragem: "6:00", trocaTurno: "12:40", motManha: "REGIVALDO", matrManha: "",
+      carroProgTarde: "8824150", carroRealTarde: "", faixaManha: "06:00 às 12:40", faixaTarde: "12:40 às 19:00", motTarde: "JULIVAL", matrTarde: "",
+      labelIda: "SAÍDA SEDE:", horariosIda: "6:20  |  9:30  |  14:00  |  17:00",
+      labelVolta: "SAÍDA COROADO:", horariosVolta: "8:00  |  12:00  |  15:30  |  18:00"
     },
     {
-      id: "l8",
-      titulo: "JABEQUARA - SEDE",
-      pos: "1",
-      carroProg: "8824149",
-      carroReal: "",
-      saidaGaragem: "6:15",
-      horarioTerminal: "6:30",
-      trocaTurno: "12:40",
-      mot1: "AGILDO",
-      matr1: "",
-      carroProg2: "8824149",
-      horario2: "12:40 - 19:00",
-      mot2: "SILAS",
-      matr2: "",
-      labelIda: "SAÍDA JABEQUARA:",
-      horariosIda: "6:30  |  9:00  |  12:30  |  16:30",
-      labelVolta: "SAÍDA DA SEDE:",
-      horariosVolta: "7:30  |  10:30  |  15:00  |  17:20"
+      id: "l8", titulo: "JABEQUARA - SEDE", pos: "1",
+      carroProgManha: "8824149", carroRealManha: "", saidaGaragem: "6:15", trocaTurno: "12:40", motManha: "AGILDO", matrManha: "",
+      carroProgTarde: "8824149", carroRealTarde: "", faixaManha: "06:15 às 12:40", faixaTarde: "12:40 às 19:00", motTarde: "SILAS", matrTarde: "",
+      labelIda: "SAÍDA JABEQUARA:", horariosIda: "6:30  |  9:00  |  12:30  |  16:30",
+      labelVolta: "SAÍDA DA SEDE:", horariosVolta: "7:30  |  10:30  |  15:00  |  17:20"
     }
   ];
 
@@ -1355,7 +1310,6 @@
       { nome: "FLÁVIA", horario: "13:00h - 20:20h" }
     ],
     motoristas: [
-      // Urbano SFC (21 motoristas)
       { id: "u_m1", nome: "AGILDO", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
       { id: "u_m2", nome: "ANDERSON", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
       { id: "u_m3", nome: "A.CARLOS", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
@@ -1377,7 +1331,6 @@
       { id: "u_m19", nome: "SANDRO", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
       { id: "u_m20", nome: "SERGIO", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
       { id: "u_m21", nome: "SILAS", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
-      // Escolar
       { id: "e_m1", nome: "ADALMIR", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
       { id: "e_m2", nome: "ALEXANDRE", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
       { id: "e_m3", nome: "LARISSA", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
@@ -1565,13 +1518,28 @@
     renderHistorico();
   }
 
-  // =========================================================
-  // ESCALA URBANA (PDF A4) — LÓGICA E RENDERIZAÇÃO
-  // =========================================================
+  function inferTipoDiaByDate(iso) {
+    const d = new Date(iso + "T12:00:00");
+    const day = d.getDay();
+    if (day === 0) return "DOM_FERIADO";
+    if (day === 6) return "SABADO";
+    return "SEG_SEX";
+  }
+
   function getUrbanaState(dt) {
     if (!db.urbanaPorData[dt]) {
+      const tipoDia = inferTipoDiaByDate(dt);
+      const faixa = FAIXAS_PADRAO_TIPO[tipoDia];
+      const linhas = JSON.parse(JSON.stringify(URBANA_TEMPLATE_LINHAS)).map(l => ({
+        ...l,
+        faixaManha: faixa.manha,
+        faixaTarde: faixa.tarde
+      }));
       db.urbanaPorData[dt] = {
-        linhas: JSON.parse(JSON.stringify(URBANA_TEMPLATE_LINHAS)),
+        tipoDia,
+        padraoManha: faixa.manha,
+        padraoTarde: faixa.tarde,
+        linhas,
         ferista: "",
         folguista: "",
         horarioReserva: "P.HENRIQUE\nRODRIGO\nA.CESAR",
@@ -1583,10 +1551,43 @@
     return db.urbanaPorData[dt];
   }
 
+  function changeTipoDiaUrbana() {
+    const dt = activeDate();
+    const st = getUrbanaState(dt);
+    const tipo = document.getElementById("urbTipoDia").value;
+    st.tipoDia = tipo;
+    const faixa = FAIXAS_PADRAO_TIPO[tipo];
+    st.padraoManha = faixa.manha;
+    st.padraoTarde = faixa.tarde;
+    st.linhas.forEach(l => {
+      l.faixaManha = faixa.manha;
+      l.faixaTarde = faixa.tarde;
+    });
+    saveData();
+  }
+
+  function updatePadraoTurnos() {
+    const dt = activeDate();
+    const st = getUrbanaState(dt);
+    st.padraoManha = document.getElementById("padraoManha").value;
+    st.padraoTarde = document.getElementById("padraoTarde").value;
+    st.linhas.forEach(l => {
+      l.faixaManha = st.padraoManha;
+      l.faixaTarde = st.padraoTarde;
+    });
+    localStorage.setItem(STORE_KEY, JSON.stringify(db));
+    renderUrbanaPdf();
+  }
+
   function renderUrbanaPdf() {
     const dt = activeDate();
     const st = getUrbanaState(dt);
+
     document.getElementById("urbHeaderDateLabel").textContent = `Data: ${fmtDate(dt)} (${diaSemanaPT(dt)})`;
+    document.getElementById("urbTipoDia").value = st.tipoDia || "SEG_SEX";
+    document.getElementById("padraoManha").value = st.padraoManha || "";
+    document.getElementById("padraoTarde").value = st.padraoTarde || "";
+    document.getElementById("urbHeaderTipoLabel").textContent = (FAIXAS_PADRAO_TIPO[st.tipoDia] || FAIXAS_PADRAO_TIPO.SEG_SEX).label;
 
     const motOptions = db.motoristas
       .filter(m => m.status === "Ativo")
@@ -1594,65 +1595,64 @@
       .map(m => m.nome.toUpperCase());
 
     const buildMotSelect = (idx, field, val) => {
-      const hasVal = val && !motOptions.includes(val.toUpperCase());
-      const list = hasVal ? [val.toUpperCase(), ...motOptions] : motOptions;
+      const v = (val || "").toUpperCase();
+      const list = v && !motOptions.includes(v) ? [v, ...motOptions] : motOptions;
       return `
         <select onchange="updateUrbLine(${idx}, '${field}', this.value)">
-          <option value="">--</option>
-          ${list.map(n => `<option value="${n}" ${n === (val || "").toUpperCase() ? "selected" : ""}>${n}</option>`).join("")}
+          <option value="">-- Selecionar --</option>
+          ${list.map(n => `<option value="${n}" ${n === v ? "selected" : ""}>${n}</option>`).join("")}
         </select>
       `;
     };
 
-    const container = document.getElementById("urbLinesContainer");
-    container.innerHTML = st.linhas.map((ln, idx) => `
+    document.getElementById("urbLinesContainer").innerHTML = st.linhas.map((ln, idx) => `
       <div class="line-card">
         <div class="line-card-title">
           <span>${ln.titulo}</span>
           <span>Pos. ${ln.pos}</span>
         </div>
-        <table class="line-tbl">
-          <thead>
-            <tr>
-              <th colspan="6" class="th-t1">TURNO 1</th>
-              <th colspan="4" class="th-t2">TURNO 2</th>
-            </tr>
-            <tr>
-              <th>Carro Prog.</th>
-              <th>Carro Real</th>
-              <th>Saída Gar.</th>
-              <th>Hor. Term.</th>
-              <th>Troca Turno</th>
-              <th>Motorista</th>
-              <th>Carro Prog.</th>
-              <th>Horário</th>
-              <th>Motorista</th>
-              <th>Matr.</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><input value="${ln.carroProg || ""}" onchange="updateUrbLine(${idx}, 'carroProg', this.value)" /></td>
-              <td><input value="${ln.carroReal || ""}" placeholder="-" onchange="updateUrbLine(${idx}, 'carroReal', this.value)" /></td>
-              <td><input value="${ln.saidaGaragem || ""}" onchange="updateUrbLine(${idx}, 'saidaGaragem', this.value)" /></td>
-              <td><input value="${ln.horarioTerminal || ""}" onchange="updateUrbLine(${idx}, 'horarioTerminal', this.value)" /></td>
-              <td><input value="${ln.trocaTurno || ""}" onchange="updateUrbLine(${idx}, 'trocaTurno', this.value)" /></td>
-              <td style="min-width:92px;">${buildMotSelect(idx, "mot1", ln.mot1)}</td>
-              <td><input value="${ln.carroProg2 || ""}" onchange="updateUrbLine(${idx}, 'carroProg2', this.value)" /></td>
-              <td><input value="${ln.horario2 || ""}" onchange="updateUrbLine(${idx}, 'horario2', this.value)" /></td>
-              <td style="min-width:92px;">${buildMotSelect(idx, "mot2", ln.mot2)}</td>
-              <td style="width:42px;"><input value="${ln.matr2 || ""}" onchange="updateUrbLine(${idx}, 'matr2', this.value)" /></td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="horarios-strip">
-          <div class="horarios-row">
-            <strong>${ln.labelIda}</strong>
-            <input value="${ln.horariosIda || ""}" onchange="updateUrbLine(${idx}, 'horariosIda', this.value)" />
+
+        <div class="shifts-split">
+          <!-- TURNO MANHÃ -->
+          <div class="shift-block manha">
+            <div class="shift-top-bar">
+              <span class="shift-label lbl-manha">Turno Manhã</span>
+              <input class="shift-range-input" value="${ln.faixaManha || ""}" onchange="updateUrbLine(${idx}, 'faixaManha', this.value)" title="Horário do Turno Manhã" />
+            </div>
+            <div class="shift-fields-grid">
+              <div class="sf"><label>Motorista</label>${buildMotSelect(idx, "motManha", ln.motManha)}</div>
+              <div class="sf"><label>Matrícula</label><input value="${ln.matrManha || ""}" onchange="updateUrbLine(${idx}, 'matrManha', this.value)" /></div>
+              <div class="sf"><label>Carro Prog.</label><input value="${ln.carroProgManha || ""}" onchange="updateUrbLine(${idx}, 'carroProgManha', this.value)" /></div>
+              <div class="sf"><label>Carro Real</label><input value="${ln.carroRealManha || ""}" placeholder="-" onchange="updateUrbLine(${idx}, 'carroRealManha', this.value)" /></div>
+            </div>
+            <div class="shift-fields-grid" style="grid-template-columns: 1fr 1fr; margin-bottom:0;">
+              <div class="sf"><label>Saída Garagem</label><input value="${ln.saidaGaragem || ""}" onchange="updateUrbLine(${idx}, 'saidaGaragem', this.value)" /></div>
+              <div class="sf"><label>Troca Turno</label><input value="${ln.trocaTurno || ""}" onchange="updateUrbLine(${idx}, 'trocaTurno', this.value)" /></div>
+            </div>
           </div>
-          <div class="horarios-row">
-            <strong>${ln.labelVolta}</strong>
-            <input value="${ln.horariosVolta || ""}" onchange="updateUrbLine(${idx}, 'horariosVolta', this.value)" />
+
+          <!-- TURNO TARDE -->
+          <div class="shift-block tarde">
+            <div class="shift-top-bar">
+              <span class="shift-label lbl-tarde">Turno Tarde</span>
+              <input class="shift-range-input" value="${ln.faixaTarde || ""}" onchange="updateUrbLine(${idx}, 'faixaTarde', this.value)" title="Horário do Turno Tarde" />
+            </div>
+            <div class="shift-fields-grid">
+              <div class="sf"><label>Motorista</label>${buildMotSelect(idx, "motTarde", ln.motTarde)}</div>
+              <div class="sf"><label>Matrícula</label><input value="${ln.matrTarde || ""}" onchange="updateUrbLine(${idx}, 'matrTarde', this.value)" /></div>
+              <div class="sf"><label>Carro Prog.</label><input value="${ln.carroProgTarde || ""}" onchange="updateUrbLine(${idx}, 'carroProgTarde', this.value)" /></div>
+              <div class="sf"><label>Carro Real</label><input value="${ln.carroRealTarde || ""}" placeholder="-" onchange="updateUrbLine(${idx}, 'carroRealTarde', this.value)" /></div>
+            </div>
+            <div class="horarios-line">
+              <div class="h-row">
+                <strong>${ln.labelIda}</strong>
+                <input value="${ln.horariosIda || ""}" onchange="updateUrbLine(${idx}, 'horariosIda', this.value)" />
+              </div>
+              <div class="h-row">
+                <strong>${ln.labelVolta}</strong>
+                <input value="${ln.horariosVolta || ""}" onchange="updateUrbLine(${idx}, 'horariosVolta', this.value)" />
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1704,12 +1704,12 @@
     let criados = 0;
 
     st.linhas.forEach(ln => {
-      const prefixoAtivo = (ln.carroReal || ln.carroProg || "").trim();
-      const carObj = db.carros.find(c => c.prefixo === prefixoAtivo);
+      const pManha = (ln.carroRealManha || ln.carroProgManha || "").trim();
+      const pTarde = (ln.carroRealTarde || ln.carroProgTarde || "").trim();
 
       [
-        { nome: ln.mot1, turno: "Turno 1" },
-        { nome: ln.mot2, turno: "Turno 2" }
+        { nome: ln.motManha, turno: "Manhã", prefixo: pManha },
+        { nome: ln.motTarde, turno: "Tarde", prefixo: pTarde }
       ].forEach(item => {
         if (!item.nome) return;
         let mot = db.motoristas.find(m => m.nome.toUpperCase() === item.nome.toUpperCase());
@@ -1717,10 +1717,8 @@
           mot = { id: "m_" + Date.now() + "_" + Math.floor(Math.random() * 999), nome: item.nome.toUpperCase(), matricula: "", telefone: "", setor: "Linha", status: "Ativo" };
           db.motoristas.push(mot);
         }
-
-        // Remove duplicidade do mesmo motorista no mesmo turno e data
+        const carObj = db.carros.find(c => c.prefixo === item.prefixo);
         db.escalas = db.escalas.filter(e => !(e.data === dt && e.motoristaId === mot.id && e.turno === item.turno));
-
         db.escalas.push({
           id: "esc_" + Date.now() + "_" + Math.floor(Math.random() * 9999),
           data: dt,
@@ -1729,7 +1727,7 @@
           motoristaNome: mot.nome,
           setorOrigem: mot.setor,
           carroId: carObj ? carObj.id : "",
-          prefixo: prefixoAtivo,
+          prefixo: item.prefixo,
           turno: item.turno,
           rota: ln.titulo,
           excecao: mot.setor !== "Linha"
@@ -1739,18 +1737,20 @@
     });
 
     saveData();
-    alert(`Sincronizado! ${criados} turnos lançados na escala de ${fmtDate(dt)} e vinculados aos carros do Quadro Urbano.`);
+    alert(`Sincronizado! ${criados} registros (Manhã/Tarde) enviados para a escala e quadro.`);
   }
 
   function copiarWhatsAppUrbana() {
     const dt = activeDate();
     const st = getUrbanaState(dt);
-    let txt = `*ESCALA ATLÂNTICO URBANO - SFC (${fmtDate(dt)})*\n\n`;
+    const tipoLabel = (FAIXAS_PADRAO_TIPO[st.tipoDia] || FAIXAS_PADRAO_TIPO.SEG_SEX).label;
+    let txt = `*ESCALA ATLÂNTICO URBANO - SFC (${fmtDate(dt)} | ${tipoLabel})*\n\n`;
     st.linhas.forEach(ln => {
-      const carro = ln.carroReal ? `${ln.carroReal} (Prog: ${ln.carroProg})` : ln.carroProg;
-      txt += `*${ln.titulo}* | Carro: ${carro}\n`;
-      txt += `• T1 (${ln.saidaGaragem} - ${ln.trocaTurno || "13:00"}): *${ln.mot1 || "-"}*\n`;
-      txt += `• T2 (${ln.horario2}): *${ln.mot2 || "-"}*\n\n`;
+      const cM = ln.carroRealManha ? `${ln.carroRealManha} (Prog: ${ln.carroProgManha})` : ln.carroProgManha;
+      const cT = ln.carroRealTarde ? `${ln.carroRealTarde} (Prog: ${ln.carroProgTarde})` : ln.carroProgTarde;
+      txt += `*${ln.titulo}* (Pos. ${ln.pos})\n`;
+      txt += `• *Manhã* [${ln.faixaManha}] Carro ${cM}: *${ln.motManha || "-"}*\n`;
+      txt += `• *Tarde* [${ln.faixaTarde}] Carro ${cT}: *${ln.motTarde || "-"}*\n\n`;
     });
     if (st.horarioReserva.trim()) txt += `*HORÁRIO RESERVA:* ${st.horarioReserva.replace(/\n/g, ", ")}\n`;
     if (st.folga.trim()) txt += `*FOLGA:* ${st.folga.replace(/\n/g, ", ")}\n`;
@@ -1767,16 +1767,13 @@
     window.print();
   }
 
-  // =========================================================
-  // MODAIS E DEMAIS FUNÇÕES DO PAINEL
-  // =========================================================
   function openCarModal(id = "") {
     const dt = activeDate();
     document.getElementById("mcId").value = "";
     document.getElementById("mcPrefixo").value = "";
     document.getElementById("mcSetor").value = "URBANO";
     document.getElementById("mcDetalhe").value = "";
-    document.getElementById("mcTurno").value = "Turno 1";
+    document.getElementById("mcTurno").value = "Manhã";
     document.getElementById("mcStatus").value = "OPERANDO";
     document.getElementById("mcBranco").checked = false;
     document.getElementById("btnDelCar").classList.add("hidden");
@@ -1800,7 +1797,7 @@
       const escs = getCarEscalas(c, dt);
       if (escs.length) {
         sel.value = escs[0].motoristaId;
-        document.getElementById("mcTurno").value = escs[0].turno || "Turno 1";
+        document.getElementById("mcTurno").value = escs[0].turno || "Manhã";
       }
     } else {
       document.getElementById("mcTitle").textContent = "Novo Veículo";
@@ -1933,7 +1930,7 @@
     const mot = db.motoristas.find(m => m.id === motId);
     if (!mot || mot.status !== "Ativo") return alert("Motorista inválido.");
     if (db.escalas.some(x => x.data === dt && x.motoristaId === mot.id && x.turno === turno)) {
-      return alert(`${mot.nome} já está escalado no ${turno} em ${fmtDate(dt)}.`);
+      return alert(`${mot.nome} já está escalado no turno ${turno} em ${fmtDate(dt)}.`);
     }
     if (mot.setor !== setorEsc && !excLiberada) {
       return alert(`Bloqueio: ${mot.nome} pertence ao setor ${mot.setor}.`);
