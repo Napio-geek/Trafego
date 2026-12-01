@@ -3,648 +3,706 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Atlântico — Painel Sincronizado de Frota e Escala (SFC / BA)</title>
+  <title>Atlântico — Frota e Escala (SFC / BA)</title>
   <style>
     :root {
-      /* Paleta Atlântico (Teal / Verde-Petróleo + Neutros Claros) */
-      --bg: #eef4f5;
-      --panel: #ffffff;
-      --card: #f8fbfc;
-      --card-2: #f1f6f8;
-      --border: #cbd8dd;
-      --text: #0f292e;
-      --muted: #526d73;
+      --bg: #e6ecee;
+      --surface: #ffffff;
+      --surface-alt: #f4f7f8;
+      --border: #94a3b8;
+      --border-soft: #cbd5e1;
+      --text: #0f172a;
+      --text-sub: #334155;
+      --muted: #475569;
 
-      --brand-teal: #0d7377;
-      --brand-teal-dark: #085255;
-      --brand-teal-light: #e3f2f2;
-      --brand-mint: #14919b;
+      --teal: #0b5e63;
+      --teal-dark: #074145;
+      --teal-soft: #dff1f2;
 
-      /* Cores harmonizadas por setor */
-      --sec-escolar-bg: #e6f0fa;
-      --sec-escolar-bd: #3b82f6;
-      --sec-escolar-tx: #1e3a8a;
-
-      --sec-mdd-bg: #e0f5f4;
-      --sec-mdd-bd: #0d7377;
-      --sec-mdd-tx: #085255;
-
-      --sec-rod-bg: #efeafd;
-      --sec-rod-bd: #7c3aed;
-      --sec-rod-tx: #4c1d95;
-
-      --sec-urb-bg: #e3f6ec;
-      --sec-urb-bd: #059669;
-      --sec-urb-tx: #065f46;
-
-      --sec-ret-bg: #fdecec;
-      --sec-ret-bd: #dc2626;
-      --sec-ret-tx: #991b1b;
-
-      --sec-aviso-bg: #fef5e4;
-      --sec-aviso-bd: #d97706;
-      --sec-aviso-tx: #92400e;
-
-      --sec-traf-bg: #e8eef0;
-      --sec-traf-bd: #475569;
-      --sec-traf-tx: #1e293b;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 36px; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
 
-    /* Cabeçalho com identidade Atlântico */
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.35;
+      padding-bottom: 32px;
+    }
+
+    /* Cabeçalho */
     header {
-      background: linear-gradient(135deg, var(--brand-teal-dark) 0%, var(--brand-teal) 65%, var(--brand-mint) 100%);
-      border-bottom: 3px solid #7ad7de;
-      padding: 10px 18px;
+      background: var(--teal-dark);
+      color: #ffffff;
+      border-bottom: 3px solid #2dd4bf;
+      padding: 10px 16px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       position: sticky;
       top: 0;
-      z-index: 50;
-      box-shadow: 0 3px 12px rgba(8, 82, 85, 0.22);
+      z-index: 40;
     }
 
-    .brand-box {
+    .brand {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
-    .logo-wrap {
+    .logo-box {
       display: inline-flex;
       align-items: center;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 8px;
-      padding: 5px 10px;
-      height: 44px;
-    }
-
-    .logo-wrap svg { height: 30px; width: auto; display: block; }
-    .logo-wrap img { height: 32px; width: auto; display: block; border-radius: 4px; }
-
-    .brand-titles span {
-      font-size: 0.72rem;
-      color: #c8f3f5;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      display: block;
-    }
-    .brand-titles h1 {
-      font-size: 1.05rem;
-      color: #ffffff;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-    }
-
-    .nav-modes { display: flex; flex-wrap: wrap; gap: 6px; }
-    .mode-btn {
-      padding: 7px 12px;
-      border-radius: 7px;
+      background: var(--teal);
       border: 1px solid rgba(255, 255, 255, 0.35);
-      background: rgba(8, 82, 85, 0.55);
-      color: #e6f7f8;
-      font-weight: 700;
-      font-size: 0.8rem;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .mode-btn:hover { background: rgba(255, 255, 255, 0.2); color: #fff; }
-    .mode-btn.active {
-      background: #ffffff;
-      color: var(--brand-teal-dark);
-      border-color: #ffffff;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-    }
-
-    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .search-input, .date-input {
-      padding: 6px 10px;
       border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 4px 9px;
+      height: 40px;
+    }
+
+    .logo-box svg { height: 26px; width: auto; display: block; }
+    .logo-box img { height: 28px; width: auto; display: block; border-radius: 3px; }
+
+    .brand-txt small {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #99f6e4;
+      text-transform: uppercase;
+    }
+
+    .brand-txt strong {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .nav-btn.active {
+      background: #ffffff;
+      color: var(--teal-dark);
+      border-color: #ffffff;
+    }
+
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .input-top {
       background: #ffffff;
       color: var(--text);
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 6px 10px;
       font-size: 0.82rem;
       font-weight: 600;
     }
-    .search-input { width: 185px; }
 
-    button.btn {
-      padding: 7px 11px;
+    .input-search { width: 190px; }
+
+    /* Botões sólidos com contraste garantido */
+    .btn {
+      border: 1px solid transparent;
       border-radius: 6px;
-      border: none;
-      font-weight: 700;
+      padding: 6px 11px;
       font-size: 0.78rem;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      transition: 0.15s;
+      gap: 4px;
     }
-    .btn-primary { background: var(--brand-teal); color: #fff; }
-    .btn-primary:hover { background: var(--brand-teal-dark); }
-    .btn-success { background: #0f766e; color: #fff; border: 1px solid #5eead4; }
-    .btn-success:hover { background: #115e59; }
-    .btn-warning { background: #f59e0b; color: #1e293b; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-outline { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.38); color: #fff; }
-    .btn-outline:hover { background: rgba(255, 255, 255, 0.24); }
-    .panel-card .btn-outline, .box-hdr .btn-outline {
-      background: #ffffff;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-sm { padding: 5px 9px; font-size: 0.75rem; }
 
-    .wrap { max-width: 1500px; margin: 14px auto; padding: 0 14px; }
+    .btn-teal { background: #14b8a6; color: #042f2e; border-color: #5eead4; }
+    .btn-teal:hover { background: #2dd4bf; }
+    .btn-primary { background: var(--teal); color: #ffffff; }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-light { background: #ffffff; color: var(--text); border-color: var(--border); }
+    .btn-light:hover { background: var(--surface-alt); }
+    .btn-warn { background: #f59e0b; color: #0f172a; }
+    .btn-danger { background: var(--red); color: #ffffff; }
 
-    /* KPIs */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
+    .container {
+      max-width: 1520px;
+      margin: 12px auto 0;
+      padding: 0 14px;
     }
-    .kpi {
-      background: var(--panel);
+
+    /* Barra de resumo única */
+    .summary-bar {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-top: 3px solid var(--brand-teal);
       border-radius: 8px;
-      padding: 10px 14px;
+      padding: 8px 14px;
+      margin-bottom: 12px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 1px 4px rgba(15, 41, 46, 0.05);
+      gap: 12px;
     }
-    .kpi .lbl { font-size: 0.73rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
-    .kpi .val { font-size: 1.3rem; font-weight: 800; color: var(--brand-teal-dark); }
 
-    /* Quadro Principal */
-    .board-grid {
+    .stat {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .stat span { font-size: 0.76rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .stat strong { font-size: 1.1rem; font-weight: 800; color: var(--text); }
+    .stat strong.c-teal { color: var(--teal); }
+    .stat strong.c-red { color: var(--red); }
+
+    /* Grade do Quadro */
+    .grid-board {
       display: grid;
       grid-template-columns: 1.35fr 1.15fr 1fr;
-      gap: 14px;
+      gap: 12px;
       align-items: start;
     }
-    @media (max-width: 1120px) { .board-grid { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 720px) { .board-grid { grid-template-columns: 1fr; } }
 
-    .stack { display: flex; flex-direction: column; gap: 14px; }
+    @media (max-width: 1120px) { .grid-board { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 740px) { .grid-board { grid-template-columns: 1fr; } }
 
-    .box {
-      background: var(--panel);
+    .col-gap { display: flex; flex-direction: column; gap: 12px; }
+
+    .panel {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 8px;
       overflow: hidden;
-      box-shadow: 0 2px 6px rgba(15, 41, 46, 0.05);
     }
-    .box-hdr {
-      padding: 9px 13px;
+
+    .panel-head {
+      padding: 8px 12px;
+      font-size: 0.82rem;
       font-weight: 800;
-      font-size: 0.85rem;
-      letter-spacing: 0.4px;
       text-transform: uppercase;
+      letter-spacing: 0.04em;
       display: flex;
       justify-content: space-between;
       align-items: center;
-    }
-    .hdr-escolar { background: var(--sec-escolar-bg); color: var(--sec-escolar-tx); border-bottom: 2px solid var(--sec-escolar-bd); }
-    .hdr-mdd { background: var(--sec-mdd-bg); color: var(--sec-mdd-tx); border-bottom: 2px solid var(--sec-mdd-bd); }
-    .hdr-rod { background: var(--sec-rod-bg); color: var(--sec-rod-tx); border-bottom: 2px solid var(--sec-rod-bd); }
-    .hdr-urb { background: var(--sec-urb-bg); color: var(--sec-urb-tx); border-bottom: 2px solid var(--sec-urb-bd); }
-    .hdr-ret { background: var(--sec-ret-bg); color: var(--sec-ret-tx); border-bottom: 2px solid var(--sec-ret-bd); }
-    .hdr-aviso { background: var(--sec-aviso-bg); color: var(--sec-aviso-tx); border-bottom: 2px solid var(--sec-aviso-bd); }
-    .hdr-traf { background: var(--sec-traf-bg); color: var(--sec-traf-tx); border-bottom: 2px solid var(--sec-traf-bd); }
-
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
-    .one-col { display: flex; flex-direction: column; gap: 6px; padding: 10px; }
-    .col-stack-items { display: flex; flex-direction: column; gap: 6px; }
-    .sub-title {
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: var(--brand-teal-dark);
-      background: var(--brand-teal-light);
-      border-radius: 5px;
-      text-align: center;
-      padding: 3px 6px;
-      margin-bottom: 6px;
-      border: 1px solid #b6dfdf;
+      border-bottom: 2px solid var(--border);
     }
 
-    /* Card Interativo de Carro */
-    .car-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 7px 9px;
-      cursor: pointer;
-      transition: 0.15s;
+    .h-escolar { background: var(--blue-soft); color: var(--blue); border-bottom-color: var(--blue); }
+    .h-mdd { background: var(--teal-soft); color: var(--teal-dark); border-bottom-color: var(--teal); }
+    .h-rod { background: var(--purple-soft); color: var(--purple); border-bottom-color: var(--purple); }
+    .h-urb { background: var(--green-soft); color: var(--green); border-bottom-color: var(--green); }
+    .h-ret { background: var(--red-soft); color: var(--red); border-bottom-color: var(--red); }
+    .h-aviso { background: var(--amber-soft); color: var(--amber); border-bottom-color: var(--amber); }
+    .h-traf { background: #e2e8f0; color: var(--text); border-bottom-color: #475569; }
+
+    .two-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 8px;
+    }
+
+    .one-col {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 6px;
+      padding: 8px;
     }
-    .car-card:hover {
-      border-color: var(--brand-teal);
-      background: #ffffff;
-      box-shadow: 0 2px 6px rgba(13, 115, 119, 0.12);
-      transform: translateY(-1px);
+
+    .list-col { display: flex; flex-direction: column; gap: 5px; }
+
+    .sub-hdr {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 3px 6px;
+      border-radius: 4px;
+      margin-bottom: 5px;
     }
-    .car-card.retido { background: #fff5f5; border-color: #f87171; }
-    .car-card.reserva { background: #fffbeb; border-color: #fbbf24; }
-    .car-card.escalado { border-left: 4px solid var(--brand-teal); }
 
-    .car-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .car-prefix { font-family: Consolas, monospace; font-weight: 800; color: var(--brand-teal-dark); font-size: 0.88rem; }
-    .car-card.retido .car-prefix { color: #b91c1c; }
-    .car-regiao { font-size: 0.78rem; font-weight: 700; color: #334e54; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* Card de Carro Limpo e Legível */
+    .car-item {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-left: 4px solid var(--teal);
+      border-radius: 6px;
+      padding: 6px 8px;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
 
-    .car-driver-row {
+    .car-item:hover {
+      background: var(--surface-alt);
+      border-color: var(--text);
+    }
+
+    .car-item.no-driver { border-left-color: #94a3b8; }
+    .car-item.retido { background: var(--red-soft); border-color: #fca5a5; border-left-color: var(--red); }
+    .car-item.reserva { background: var(--amber-soft); border-color: #fcd34d; border-left-color: var(--amber); }
+
+    .car-line1 {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      font-size: 0.78rem;
-      margin-top: 2px;
-      padding-top: 3px;
-      border-top: 1px dashed var(--border);
     }
-    .driver-active { color: #065f46; font-weight: 700; }
-    .driver-none { color: #7a9298; font-style: italic; font-size: 0.74rem; }
-    .tag-white {
-      background: #ffffff;
-      color: #0f292e;
-      border: 1px solid #94a3b8;
-      font-size: 0.62rem;
+
+    .car-num {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .car-dest {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .car-line2 {
+      margin-top: 3px;
+      font-size: 0.76rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .drv-on { color: var(--green); font-weight: 700; }
+    .drv-off { color: var(--muted); font-weight: 500; }
+
+    .tag-branco {
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.65rem;
       font-weight: 800;
       padding: 1px 5px;
-      border-radius: 4px;
+      border-radius: 3px;
+      white-space: nowrap;
     }
 
-    /* Retenção / Avisos / Tráfego */
-    .ret-card {
-      background: #fff5f5;
+    /* Retenção / Brancos / Tráfego */
+    .ret-row {
+      background: var(--red-soft);
       border: 1px solid #fca5a5;
-      border-radius: 7px;
-      padding: 8px 10px;
+      border-left: 4px solid var(--red);
+      border-radius: 6px;
+      padding: 7px 9px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
       cursor: pointer;
     }
-    .ret-card:hover { border-color: #dc2626; }
-    .ret-card .p { font-family: monospace; font-weight: 800; color: #b91c1c; }
-    .ret-card .m { flex: 1; font-size: 0.8rem; color: #7f1d1d; font-weight: 600; }
 
-    .chips-white { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-    .chip-w {
-      background: #ffffff;
-      color: #0f292e;
-      font-family: monospace;
-      font-weight: 800;
-      padding: 4px 8px;
-      border-radius: 6px;
+    .ret-row strong { font-family: Consolas, monospace; color: var(--red); font-size: 0.86rem; }
+    .ret-row span { flex: 1; font-size: 0.78rem; font-weight: 700; color: var(--text); }
+
+    .brancos-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .branco-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: Consolas, monospace;
       font-size: 0.82rem;
-      border: 1.5px solid #94a3b8;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 5px;
     }
 
-    .traf-item {
-      background: var(--card);
-      border: 1px solid var(--border);
+    .traf-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
       border-radius: 6px;
-      padding: 8px 10px;
+      padding: 7px 9px;
       display: flex;
       justify-content: space-between;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
-    .traf-item span { color: var(--brand-teal-dark); font-weight: 700; }
 
-    /* Abas secundárias */
-    .panel-card {
-      background: var(--panel);
+    .traf-box strong { color: var(--text); }
+    .traf-box span { color: var(--teal-dark); font-weight: 700; }
+
+    /* Seções internas */
+    .card-box {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 6px rgba(15, 41, 46, 0.05);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
     }
-    .panel-card h2 {
-      font-size: 1.05rem;
-      margin-bottom: 14px;
+
+    .card-box h2 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 12px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 8px;
-      color: var(--brand-teal-dark);
     }
 
-    .sector-bar {
+    .sec-tabs {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
+
     .sec-tab {
-      padding: 11px;
-      border-radius: 8px;
-      border: 2px solid var(--border);
-      background: var(--card);
+      background: var(--surface-alt);
       color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px;
       font-weight: 700;
       cursor: pointer;
-      text-align: center;
-    }
-    .sec-tab.active {
-      background: var(--brand-teal);
-      color: #ffffff;
-      border-color: var(--brand-teal-dark);
     }
 
-    .barrier-banner {
-      background: #fffbeb;
+    .sec-tab.active {
+      background: var(--teal);
+      color: #ffffff;
+      border-color: var(--teal-dark);
+    }
+
+    .barrier-bar {
+      background: var(--amber-soft);
       border: 1px solid #f59e0b;
-      color: #78350f;
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
+      color: var(--text);
+      border-radius: 6px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      font-size: 0.86rem;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
     }
-    .barrier-banner.open-exc { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
 
-    .form-grid {
+    .barrier-bar.unlocked {
+      background: var(--red-soft);
+      border-color: var(--red);
+    }
+
+    .form-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
       align-items: end;
     }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; font-weight: 700; }
+
+    label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
     input, select {
       width: 100%;
-      padding: 9px 10px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
       background: #ffffff;
       color: var(--text);
-      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
     }
 
-    .table-wrap { overflow-x: auto; margin-top: 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { color: var(--brand-teal-dark); background: var(--brand-teal-light); font-weight: 700; }
+    .tbl-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border-soft); color: var(--text); }
+    th { background: var(--surface-alt); font-weight: 800; color: var(--text); }
 
-    .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; display: inline-block; }
-    .b-exc { background: #fee2e2; color: #991b1b; }
-    .b-ok { background: #dcfce7; color: #166534; }
-    .b-off { background: #fee2e2; color: #991b1b; }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .pill-ok { background: var(--green-soft); color: var(--green); border: 1px solid #86efac; }
+    .pill-warn { background: var(--red-soft); color: var(--red); border: 1px solid #fca5a5; }
 
-    .hist-kpis {
+    .kpi-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 12px;
-      margin: 14px 0;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
     }
-    .h-kpi {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--brand-teal);
-      border-radius: 8px;
-      padding: 14px;
-    }
-    .h-kpi .n { font-size: 1.6rem; font-weight: 800; color: var(--brand-teal-dark); }
-    .h-kpi .t { font-size: 0.78rem; color: var(--muted); margin-top: 3px; font-weight: 600; }
 
-    /* Modais */
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(15, 41, 46, 0.55);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
-    }
-    .modal-bg.open { display: flex; }
-    .modal {
-      background: #ffffff;
+    .kpi-box {
+      background: var(--surface-alt);
       border: 1px solid var(--border);
-      border-top: 4px solid var(--brand-teal);
-      border-radius: 12px;
-      max-width: 490px;
-      width: 100%;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      border-radius: 6px;
+      padding: 12px;
     }
-    .modal h3 { margin-bottom: 12px; font-size: 1.05rem; color: var(--brand-teal-dark); }
-    .fg { margin-bottom: 11px; }
-    .chk { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; margin-top: 6px; }
-    .chk input { width: auto; }
-    .modal-ft { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; }
+
+    .kpi-box strong { display: block; font-size: 1.45rem; color: var(--teal-dark); }
+    .kpi-box span { font-size: 0.76rem; font-weight: 700; color: var(--muted); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--teal);
+      border-radius: 8px;
+      max-width: 470px;
+      width: 100%;
+      padding: 18px;
+    }
+
+    .modal-card h3 { font-size: 1rem; font-weight: 800; margin-bottom: 12px; color: var(--text); }
+    .field { margin-bottom: 10px; }
+    .check-line { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 600; margin-top: 6px; }
+    .check-line input { width: auto; }
+    .modal-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
+
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
 <header>
-  <div class="brand-box">
-    <!-- Logo Atlântico (SVG vetorial embutido; se preferir usar arquivo local, preencha LOGO_IMG_URL no script) -->
-    <div class="logo-wrap" id="logoContainer" title="Atlântico">
+  <div class="brand">
+    <div class="logo-box" id="logoBox">
       <svg id="logoSvg" viewBox="0 0 245 48" xmlns="http://www.w3.org/2000/svg" aria-label="ATLÂNTICO">
-        <!-- Anel externo com aberturas e seta/bússola -->
         <g transform="translate(24, 24)">
           <path d="M 0 -19 A 19 19 0 1 1 -15.4 11.1" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
           <path d="M -17.5 5.5 A 19 19 0 0 1 -7.5 -17.5" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
           <polygon points="1,-12 10,8 1,4 -8,8" fill="#ffffff"/>
         </g>
-        <!-- Tipografia ATLÂNTICO -->
-        <text x="52" y="32" fill="#ffffff" font-family="'Segoe UI', Arial, sans-serif" font-weight="800" font-style="italic" font-size="25" letter-spacing="1.2">ATLÂNTICO</text>
+        <text x="52" y="32" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-style="italic" font-size="25" letter-spacing="1.2">ATLÂNTICO</text>
       </svg>
       <img id="logoImg" class="hidden" alt="Logo Atlântico" />
     </div>
-
-    <div class="brand-titles">
-      <span>SÃO FRANCISCO DO CONDE / BA</span>
-      <h1>Painel Sincronizado: Frota &amp; Escala</h1>
+    <div class="brand-txt">
+      <small>São Francisco do Conde / BA</small>
+      <strong>Frota &amp; Escala</strong>
     </div>
   </div>
 
-  <div class="nav-modes">
-    <button class="mode-btn active" id="nav-quadro" onclick="irModo('quadro')">Quadro Frota Interativo</button>
-    <button class="mode-btn" id="nav-escala" onclick="irModo('escala')">Escala com Barreiras</button>
-    <button class="mode-btn" id="nav-historico" onclick="irModo('historico')">Histórico &amp; Dias</button>
-    <button class="mode-btn" id="nav-motoristas" onclick="irModo('motoristas')">Motoristas</button>
-  </div>
+  <nav class="nav-group">
+    <button class="nav-btn active" id="tab-quadro" onclick="setModo('quadro')">Quadro da Frota</button>
+    <button class="nav-btn" id="tab-escala" onclick="setModo('escala')">Escala &amp; Barreiras</button>
+    <button class="nav-btn" id="tab-historico" onclick="setModo('historico')">Histórico de Dias</button>
+    <button class="nav-btn" id="tab-motoristas" onclick="setModo('motoristas')">Motoristas</button>
+  </nav>
 
-  <div class="toolbar">
-    <input type="date" id="dataOperacao" class="date-input" onchange="sincronizarDataGlobal()" title="Data ativa da escala e do quadro" />
-    <input type="text" id="buscaQuadro" class="search-input" placeholder="Buscar carro, motorista, rota..." oninput="renderizarTudo()" />
-    <button class="btn btn-primary btn-sm" onclick="abrirModalCarro()">+ Carro</button>
-    <button class="btn btn-success btn-sm" onclick="copiarWhatsApp()">WhatsApp</button>
-    <button class="btn btn-outline btn-sm" onclick="exportarJSON()">Backup</button>
-    <button class="btn btn-outline btn-sm" onclick="document.getElementById('impJson').click()">Importar</button>
-    <input type="file" id="impJson" accept=".json" class="hidden" onchange="importarJSON(event)" />
-    <button class="btn btn-warning btn-sm" onclick="restaurarPadrao()">Padrão Quadro</button>
+  <div class="tools">
+    <input type="date" id="dataGlobal" class="input-top" onchange="onDataGlobalChange()" />
+    <input type="text" id="busca" class="input-top input-search" placeholder="Buscar carro, local ou mot..." oninput="renderAll()" />
+    <button class="btn btn-teal" onclick="openCarModal()">+ Carro</button>
+    <button class="btn btn-light" onclick="copyWhatsApp()">WhatsApp</button>
+    <button class="btn btn-light" onclick="exportBackup()">Backup</button>
+    <button class="btn btn-light" onclick="document.getElementById('fileImp').click()">Importar</button>
+    <input type="file" id="fileImp" accept=".json" class="hidden" onchange="importBackup(event)" />
+    <button class="btn btn-warn" onclick="resetPadrao()">Padrão</button>
   </div>
 </header>
 
-<div class="wrap">
-  <!-- KPIs -->
-  <div class="kpi-grid">
-    <div class="kpi"><span class="lbl">Carros no Quadro</span><span class="val" id="kCarros">0</span></div>
-    <div class="kpi"><span class="lbl">Escalados na Data</span><span class="val" id="kEscalados">0</span></div>
-    <div class="kpi"><span class="lbl">Escolar</span><span class="val" id="kEscolar">0</span></div>
-    <div class="kpi"><span class="lbl">MDD / SFC</span><span class="val" id="kMddSfc">0</span></div>
-    <div class="kpi"><span class="lbl">Rodoviário / Urbano</span><span class="val" id="kRodUrb">0</span></div>
-    <div class="kpi"><span class="lbl">Retenção</span><span class="val" style="color:#b91c1c" id="kRet">0</span></div>
+<div class="container">
+  <div class="summary-bar">
+    <div class="stat"><span>Veículos</span><strong id="sCarros">0</strong></div>
+    <div class="stat"><span>Escalados no Dia</span><strong class="c-teal" id="sEscalados">0</strong></div>
+    <div class="stat"><span>Escolar</span><strong id="sEscolar">0</strong></div>
+    <div class="stat"><span>MDD / SFC</span><strong id="sMddSfc">0</strong></div>
+    <div class="stat"><span>Rodoviário / Urbano</span><strong id="sRodUrb">0</strong></div>
+    <div class="stat"><span>Retenção</span><strong class="c-red" id="sRet">0</strong></div>
   </div>
 
-  <!-- ===================================================== -->
-  <!-- MODO 1: QUADRO DA FROTA INTERATIVO (COM MOTORISTA)   -->
-  <!-- ===================================================== -->
-  <section id="view-quadro">
-    <div class="board-grid">
-      <!-- Coluna 1: Escolar -->
-      <div class="stack">
-        <div class="box">
-          <div class="box-hdr hdr-escolar">
-            <span>ESCOLAR</span>
+  <!-- MODO 1: QUADRO DA FROTA -->
+  <section id="sec-quadro">
+    <div class="grid-board">
+      <div class="col-gap">
+        <div class="panel">
+          <div class="panel-head h-escolar">
+            <span>Escolar</span>
             <span id="cEscolar">0</span>
           </div>
-          <div class="two-col" id="boxEscolar"></div>
+          <div class="two-cols" id="gEscolar"></div>
         </div>
       </div>
 
-      <!-- Coluna 2: MDD/SFC + Rodoviário + Urbano -->
-      <div class="stack">
-        <div class="box">
-          <div class="box-hdr hdr-mdd">
+      <div class="col-gap">
+        <div class="panel">
+          <div class="panel-head h-mdd">
             <span>MDD &amp; SFC</span>
             <span id="cMddSfc">0</span>
           </div>
-          <div class="two-col">
+          <div class="two-cols">
             <div>
-              <div class="sub-title">MDD</div>
-              <div class="col-stack-items" id="boxMDD"></div>
+              <div class="sub-hdr">MDD</div>
+              <div class="list-col" id="gMDD"></div>
             </div>
             <div>
-              <div class="sub-title">SFC</div>
-              <div class="col-stack-items" id="boxSFC"></div>
+              <div class="sub-hdr">SFC</div>
+              <div class="list-col" id="gSFC"></div>
             </div>
           </div>
         </div>
 
-        <div class="box">
-          <div class="box-hdr hdr-rod">
-            <span>RODOVIÁRIO</span>
+        <div class="panel">
+          <div class="panel-head h-rod">
+            <span>Rodoviário</span>
             <span id="cRod">0</span>
           </div>
-          <div class="two-col" id="boxRod"></div>
+          <div class="two-cols" id="gRod"></div>
         </div>
 
-        <div class="box">
-          <div class="box-hdr hdr-urb">
-            <span>URBANO (REGIÕES)</span>
+        <div class="panel">
+          <div class="panel-head h-urb">
+            <span>Urbano (Regiões)</span>
             <span id="cUrb">0</span>
           </div>
-          <div class="two-col" id="boxUrb"></div>
+          <div class="two-cols" id="gUrb"></div>
         </div>
       </div>
 
-      <!-- Coluna 3: Retenção + Avisos + Tráfego -->
-      <div class="stack">
-        <div class="box">
-          <div class="box-hdr hdr-ret">
-            <span>RETENÇÃO</span>
-            <button class="btn btn-outline btn-sm" onclick="abrirModalRet()">+ Retenção</button>
+      <div class="col-gap">
+        <div class="panel">
+          <div class="panel-head h-ret">
+            <span>Retenção</span>
+            <button class="btn btn-light" onclick="openRetModal()">+ Retenção</button>
           </div>
-          <div class="one-col" id="boxRet"></div>
+          <div class="one-col" id="gRet"></div>
         </div>
 
-        <div class="box">
-          <div class="box-hdr hdr-aviso">
-            <span>AVISOS — CARROS BRANCOS SEM PLOTAGEM</span>
+        <div class="panel">
+          <div class="panel-head h-aviso">
+            <span>Carros Brancos sem Plotagem</span>
             <span id="cBrancos">0</span>
           </div>
           <div class="one-col">
-            <span style="font-size:0.78rem; color:var(--muted);">Clique em qualquer carro do quadro para marcar/desmarcar:</span>
-            <div class="chips-white" id="boxBrancos"></div>
+            <div class="brancos-wrap" id="gBrancos"></div>
           </div>
         </div>
 
-        <div class="box">
-          <div class="box-hdr hdr-traf">
-            <span>HORÁRIO DE FUNCIONAMENTO DO TRÁFEGO</span>
-            <button class="btn btn-outline btn-sm" onclick="editarTrafego()">Editar</button>
+        <div class="panel">
+          <div class="panel-head h-traf">
+            <span>Horário do Tráfego</span>
+            <button class="btn btn-light" onclick="editTrafego()">Editar</button>
           </div>
-          <div class="one-col" id="boxTraf"></div>
+          <div class="one-col" id="gTraf"></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ===================================================== -->
-  <!-- MODO 2: ESCALA COM BARREIRAS POR SETOR                -->
-  <!-- ===================================================== -->
-  <section id="view-escala" class="hidden">
-    <div class="panel-card">
+  <!-- MODO 2: ESCALA COM BARREIRAS -->
+  <section id="sec-escala" class="hidden">
+    <div class="card-box">
       <h2>
-        <span>Lançamento de Escala Sincronizada — Setor: <strong id="lblSetorEsc">Linha</strong></span>
-        <span style="font-size:0.82rem; color:var(--muted);">Ao salvar, o motorista já aparece no carro escolhido no Quadro Interativo</span>
+        <span>Lançar Escala — Setor: <span id="lblSetorEsc" style="color:var(--teal)">Linha</span></span>
       </h2>
 
-      <div class="sector-bar">
-        <button class="sec-tab active" data-sec="Linha" onclick="escolherSetorEsc('Linha', this)">Linha</button>
-        <button class="sec-tab" data-sec="Escolar" onclick="escolherSetorEsc('Escolar', this)">Escolar</button>
-        <button class="sec-tab" data-sec="Universitário" onclick="escolherSetorEsc('Universitário', this)">Universitário</button>
-        <button class="sec-tab" data-sec="Especial" onclick="escolherSetorEsc('Especial', this)">Especial</button>
+      <div class="sec-tabs">
+        <button class="sec-tab active" data-s="Linha" onclick="selectSectorEsc('Linha', this)">Linha</button>
+        <button class="sec-tab" data-s="Escolar" onclick="selectSectorEsc('Escolar', this)">Escolar</button>
+        <button class="sec-tab" data-s="Universitário" onclick="selectSectorEsc('Universitário', this)">Universitário</button>
+        <button class="sec-tab" data-s="Especial" onclick="selectSectorEsc('Especial', this)">Especial</button>
       </div>
 
-      <div class="barrier-banner" id="bannerBarreira">
-        <div id="txtBarreira">Barreira Ativa: apenas motoristas ativos do setor <strong>Linha</strong>.</div>
-        <button class="btn btn-warning btn-sm" id="btnExc" onclick="toggleExcecao()">Liberar Exceção (Senha)</button>
+      <div class="barrier-bar" id="barrierBar">
+        <div id="barrierMsg">Barreira ativa: apenas motoristas do setor Linha.</div>
+        <button class="btn btn-warn" id="btnExcToggle" onclick="toggleExcModal()">Liberar Exceção (Senha)</button>
       </div>
 
-      <form class="form-grid" onsubmit="lancarEscalaForm(event)">
+      <form class="form-row" onsubmit="addEscala(event)">
         <div>
           <label>Data *</label>
-          <input type="date" id="fEscData" required onchange="sincronizarDataFromForm('fEscData')" />
+          <input type="date" id="fData" required onchange="onFormDateChange()" />
         </div>
         <div>
           <label>Motorista *</label>
-          <select id="fEscMotorista" required></select>
+          <select id="fMot" required></select>
         </div>
         <div>
-          <label>Carro do Quadro (Sincronizado)</label>
-          <select id="fEscCarro"></select>
+          <label>Carro do Quadro</label>
+          <select id="fCarro"></select>
         </div>
         <div>
           <label>Turno *</label>
-          <select id="fEscTurno" required>
+          <select id="fTurno" required>
             <option value="Manhã">Manhã</option>
             <option value="Tarde">Tarde</option>
             <option value="Noite">Noite</option>
             <option value="Integral">Integral</option>
-            <option value="Madrugada">Madrugada</option>
           </select>
         </div>
         <div>
-          <label>Rota / Região / Observação</label>
-          <input type="text" id="fEscRota" placeholder="Ex: Santa Elisa / R05" />
+          <label>Rota / Observação</label>
+          <input type="text" id="fRota" placeholder="Ex: Santa Elisa" />
         </div>
         <div>
-          <button type="submit" class="btn btn-primary" style="width:100%">Salvar e Vincular ao Carro</button>
+          <button type="submit" class="btn btn-primary" style="width:100%; padding:9px;">Salvar Escala</button>
         </div>
       </form>
 
-      <div class="table-wrap">
+      <div class="tbl-wrap">
         <table>
           <thead>
             <tr>
@@ -657,79 +715,75 @@
               <th>Ação</th>
             </tr>
           </thead>
-          <tbody id="tbodyEscalas"></tbody>
+          <tbody id="tbEscalas"></tbody>
         </table>
       </div>
     </div>
   </section>
 
-  <!-- ===================================================== -->
-  <!-- MODO 3: HISTÓRICO & DIAS TRABALHADOS                  -->
-  <!-- ===================================================== -->
-  <section id="view-historico" class="hidden">
-    <div class="panel-card">
-      <h2>Histórico Individual e Contagem de Dias Escalados</h2>
-      <div class="form-grid">
+  <!-- MODO 3: HISTÓRICO DE DIAS -->
+  <section id="sec-historico" class="hidden">
+    <div class="card-box">
+      <h2>Histórico e Dias Escalados por Motorista</h2>
+      <div class="form-row">
         <div>
           <label>Motorista</label>
-          <select id="hMot" onchange="renderizarHistorico()"></select>
+          <select id="hMot" onchange="renderHistorico()"></select>
         </div>
         <div>
-          <label>Mês (Opcional)</label>
-          <input type="month" id="hMes" onchange="renderizarHistorico()" />
+          <label>Mês</label>
+          <input type="month" id="hMes" onchange="renderHistorico()" />
         </div>
         <div>
-          <button class="btn btn-outline" onclick="document.getElementById('hMes').value=''; renderizarHistorico()">Todos os Meses</button>
+          <button class="btn btn-light" style="padding:8px 12px;" onclick="document.getElementById('hMes').value=''; renderHistorico()">Todos os Meses</button>
         </div>
       </div>
 
-      <div class="hist-kpis">
-        <div class="h-kpi"><div class="n" id="hDias">0</div><div class="t">Dias Escalados</div></div>
-        <div class="h-kpi"><div class="n" id="hQtd">0</div><div class="t">Total de Registros</div></div>
-        <div class="h-kpi"><div class="n" id="hSetor" style="font-size:1.2rem">-</div><div class="t">Setor Fixo</div></div>
-        <div class="h-kpi"><div class="n" id="hExc" style="color:#b45309">0</div><div class="t">Exceções</div></div>
+      <div class="kpi-row">
+        <div class="kpi-box"><strong id="kDias">0</strong><span>Dias Escalados</span></div>
+        <div class="kpi-box"><strong id="kLanc">0</strong><span>Total de Escalas</span></div>
+        <div class="kpi-box"><strong id="kSetorFixo" style="font-size:1.1rem">-</strong><span>Setor Fixo</span></div>
+        <div class="kpi-box"><strong id="kExcQtd" style="color:var(--red)">0</strong><span>Exceções</span></div>
       </div>
 
-      <div class="table-wrap">
+      <div class="tbl-wrap">
         <table>
           <thead>
             <tr>
               <th>Data</th>
-              <th>Setor Escala</th>
+              <th>Setor</th>
               <th>Carro</th>
               <th>Turno</th>
               <th>Rota</th>
-              <th>Tipo</th>
+              <th>Situação</th>
             </tr>
           </thead>
-          <tbody id="tbodyHistorico"></tbody>
+          <tbody id="tbHistorico"></tbody>
         </table>
       </div>
     </div>
   </section>
 
-  <!-- ===================================================== -->
-  <!-- MODO 4: CADASTRO DE MOTORISTAS                        -->
-  <!-- ===================================================== -->
-  <section id="view-motoristas" class="hidden">
-    <div class="panel-card">
-      <h2 id="titFormMot">Cadastrar Motorista</h2>
-      <form class="form-grid" onsubmit="salvarMotorista(event)">
+  <!-- MODO 4: CADASTRO DE MOTORISTAS -->
+  <section id="sec-motoristas" class="hidden">
+    <div class="card-box">
+      <h2 id="hFormMot">Cadastrar Motorista</h2>
+      <form class="form-row" onsubmit="saveMotorista(event)">
         <input type="hidden" id="mId" />
         <div>
-          <label>Nome Completo *</label>
-          <input type="text" id="mNome" required placeholder="Ex: Edvaldo" />
+          <label>Nome *</label>
+          <input type="text" id="mNome" required placeholder="Nome do motorista" />
         </div>
         <div>
           <label>Matrícula</label>
-          <input type="text" id="mMat" placeholder="Ex: 204" />
+          <input type="text" id="mMat" placeholder="Ex: 310" />
         </div>
         <div>
           <label>Telefone</label>
           <input type="text" id="mTel" placeholder="(71) 99999-9999" />
         </div>
         <div>
-          <label>Setor Fixo (Barreira) *</label>
+          <label>Setor Fixo *</label>
           <select id="mSetor" required>
             <option value="Linha">Linha</option>
             <option value="Escolar">Escolar</option>
@@ -747,12 +801,12 @@
           </select>
         </div>
         <div style="display:flex; gap:6px;">
-          <button type="submit" class="btn btn-primary" style="flex:1">Salvar</button>
-          <button type="button" class="btn btn-outline hidden" id="btnCancMot" onclick="limparFormMot()">Cancelar</button>
+          <button type="submit" class="btn btn-primary" style="flex:1; padding:9px;">Salvar</button>
+          <button type="button" class="btn btn-light hidden" id="btnCancelMot" onclick="resetFormMot()">Cancelar</button>
         </div>
       </form>
 
-      <div class="table-wrap">
+      <div class="tbl-wrap">
         <table>
           <thead>
             <tr>
@@ -764,24 +818,24 @@
               <th>Ações</th>
             </tr>
           </thead>
-          <tbody id="tbodyMotoristas"></tbody>
+          <tbody id="tbMotoristas"></tbody>
         </table>
       </div>
     </div>
   </section>
 </div>
 
-<!-- MODAL INTERATIVO DO CARRO -->
-<div class="modal-bg" id="modalCarro">
-  <div class="modal">
-    <h3 id="mcTitulo">Painel do Carro</h3>
+<!-- MODAL CARRO -->
+<div class="modal-backdrop" id="modalCar">
+  <div class="modal-card">
+    <h3 id="mcTitle">Veículo</h3>
     <input type="hidden" id="mcId" />
-    <div class="fg">
-      <label>Prefixo do Carro *</label>
+    <div class="field">
+      <label>Prefixo *</label>
       <input type="text" id="mcPrefixo" />
     </div>
-    <div class="fg">
-      <label>Setor do Quadro *</label>
+    <div class="field">
+      <label>Setor *</label>
       <select id="mcSetor">
         <option value="ESCOLAR">ESCOLAR</option>
         <option value="MDD">MDD</option>
@@ -790,97 +844,91 @@
         <option value="URBANO">URBANO</option>
       </select>
     </div>
-    <div class="fg">
-      <label>Região / Linha / Referência do Quadro *</label>
-      <input type="text" id="mcRegiao" />
+    <div class="field">
+      <label>Região / Linha / Referência *</label>
+      <input type="text" id="mcDetalhe" />
     </div>
-    <div class="fg">
-      <label>Motorista Escalado na Data Selecionada (Sincroniza com Escala &amp; Histórico)</label>
-      <select id="mcMotorista"></select>
+    <div class="field">
+      <label>Motorista na Data Selecionada</label>
+      <select id="mcMot"></select>
     </div>
-    <div class="fg">
-      <label>Turno na Escala</label>
+    <div class="field">
+      <label>Turno</label>
       <select id="mcTurno">
         <option value="Manhã">Manhã</option>
         <option value="Tarde">Tarde</option>
         <option value="Noite">Noite</option>
         <option value="Integral">Integral</option>
-        <option value="Madrugada">Madrugada</option>
       </select>
     </div>
-    <div class="fg">
-      <label>Status do Carro</label>
+    <div class="field">
+      <label>Status</label>
       <select id="mcStatus">
-        <option value="OPERANDO">Operando Normal</option>
+        <option value="OPERANDO">Operando</option>
         <option value="RETIDO">RETIDO</option>
         <option value="RESERVA">RESERVA</option>
       </select>
     </div>
-    <label class="chk">
+    <label class="check-line">
       <input type="checkbox" id="mcBranco" />
       <span>Carro branco sem plotagem</span>
     </label>
-    <div class="modal-ft">
-      <button class="btn btn-danger" id="btnExcCarro" onclick="excluirCarro()">Excluir Carro</button>
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-outline" onclick="fecharModal('modalCarro')">Cancelar</button>
-        <button class="btn btn-primary" onclick="salvarCarroModal()">Salvar &amp; Sincronizar</button>
+    <div class="modal-foot">
+      <button class="btn btn-danger hidden" id="btnDelCar" onclick="delCar()">Excluir</button>
+      <div style="display:flex; gap:6px; margin-left:auto;">
+        <button class="btn btn-light" onclick="closeModal('modalCar')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveCarModal()">Salvar</button>
       </div>
     </div>
   </div>
 </div>
 
 <!-- MODAL RETENÇÃO -->
-<div class="modal-bg" id="modalRet">
-  <div class="modal">
-    <h3>Retenção / Manutenção</h3>
-    <input type="hidden" id="rId" />
-    <div class="fg">
+<div class="modal-backdrop" id="modalRet">
+  <div class="modal-card">
+    <h3>Retenção</h3>
+    <input type="hidden" id="mrId" />
+    <div class="field">
       <label>Prefixo *</label>
-      <input type="text" id="rPrefixo" />
+      <input type="text" id="mrPrefixo" />
     </div>
-    <div class="fg">
+    <div class="field">
       <label>Motivo *</label>
-      <input type="text" id="rMotivo" />
+      <input type="text" id="mrMotivo" />
     </div>
-    <div class="modal-ft">
-      <button class="btn btn-danger" id="btnExcRet" onclick="excluirRet()">Remover</button>
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-outline" onclick="fecharModal('modalRet')">Cancelar</button>
-        <button class="btn btn-primary" onclick="salvarRet()">Salvar</button>
+    <div class="modal-foot">
+      <button class="btn btn-danger hidden" id="btnDelRet" onclick="delRet()">Remover</button>
+      <div style="display:flex; gap:6px; margin-left:auto;">
+        <button class="btn btn-light" onclick="closeModal('modalRet')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveRet()">Salvar</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- MODAL SENHA EXCEÇÃO -->
-<div class="modal-bg" id="modalSenha">
-  <div class="modal">
-    <h3>Senha de Exceção de Setor</h3>
-    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">
-      Digite a senha para liberar motoristas de outros setores no lançamento da escala:
-    </p>
-    <div class="fg">
-      <label>Senha</label>
-      <input type="password" id="inpSenha" placeholder="Senha padrão: 1234" />
+<!-- MODAL SENHA -->
+<div class="modal-backdrop" id="modalPwd">
+  <div class="modal-card">
+    <h3>Senha para Exceção de Setor</h3>
+    <div class="field">
+      <label>Senha (padrão: 1234)</label>
+      <input type="password" id="pwdInput" />
     </div>
-    <div class="modal-ft">
-      <span></span>
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-outline" onclick="fecharModal('modalSenha')">Cancelar</button>
-        <button class="btn btn-warning" onclick="confirmarSenha()">Liberar</button>
+    <div class="modal-foot">
+      <div style="display:flex; gap:6px; margin-left:auto;">
+        <button class="btn btn-light" onclick="closeModal('modalPwd')">Cancelar</button>
+        <button class="btn btn-warn" onclick="confirmPwd()">Liberar</button>
       </div>
     </div>
   </div>
 </div>
 
 <script>
-  // Se quiser usar uma imagem local do logo (ex: "logo-atlantico.png"), coloque o caminho aqui:
-  const LOGO_IMG_URL = "";
+  const LOGO_IMG_URL = ""; // Opcional: coloque "logo.png" se quiser usar imagem local
   const SENHA_EXCECAO = "1234";
-  const STORAGE_KEY = "atlantico_painel_sincronizado_sfc_v2";
+  const STORE_KEY = "atlantico_frota_escala_clean_v1";
 
-  const PADRAO_INICIAL = {
+  const INITIAL_DATA = {
     carros: [
       { id: "e1", setor: "ESCOLAR", prefixo: "6125", detalhe: "RETIDO", status: "RETIDO", branco: true },
       { id: "e2", setor: "ESCOLAR", prefixo: "6126", detalhe: "ADALMIR", status: "OPERANDO", branco: false },
@@ -969,467 +1017,433 @@
       { nome: "FLÁVIA", horario: "13:00h - 20:20h" }
     ],
     motoristas: [
-      { id: "mot_1", nome: "Adalmir", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
-      { id: "mot_2", nome: "Alexandre", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
-      { id: "mot_3", nome: "Larissa", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
-      { id: "mot_4", nome: "Deyvison", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
-      { id: "mot_5", nome: "Deilson", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
-      { id: "mot_6", nome: "Leandro", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
-      { id: "mot_7", nome: "Marlon", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
-      { id: "mot_8", nome: "Samuel", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
-      { id: "mot_9", nome: "Ademar", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
-      { id: "mot_10", nome: "Moacir", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
-      { id: "mot_11", nome: "Geovando", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
-      { id: "mot_12", nome: "Edvaldo", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
-      { id: "mot_13", nome: "Luís", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
-      { id: "mot_14", nome: "Ricardo", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
-      { id: "mot_15", nome: "Henrique", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
-      { id: "mot_16", nome: "Décio", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
-      { id: "mot_17", nome: "Ivanildo", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
-      { id: "mot_18", nome: "Mário", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
-      { id: "mot_19", nome: "Pedro", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
-      { id: "mot_20", nome: "Fraga", matricula: "", telefone: "", setor: "Linha", status: "Ativo" }
+      { id: "m1", nome: "Adalmir", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "m2", nome: "Alexandre", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "m3", nome: "Larissa", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "m4", nome: "Deyvison", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "m5", nome: "Deilson", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "m6", nome: "Leandro", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "m7", nome: "Marlon", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "m8", nome: "Samuel", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "m9", nome: "Ademar", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "m10", nome: "Moacir", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "m11", nome: "Geovando", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "m12", nome: "Edvaldo", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "m13", nome: "Luís", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "m14", nome: "Ricardo", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "m15", nome: "Henrique", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "m16", nome: "Décio", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "m17", nome: "Ivanildo", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "m18", nome: "Mário", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "m19", nome: "Pedro", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "m20", nome: "Fraga", matricula: "", telefone: "", setor: "Linha", status: "Ativo" }
     ],
     escalas: []
   };
 
-  let db = carregarDB();
-  let setorEscAtual = "Linha";
-  let excecaoAtiva = false;
+  let db = loadData();
+  let setorEsc = "Linha";
+  let excLiberada = false;
 
-  function aplicarLogoConfigurado() {
-    if (LOGO_IMG_URL) {
-      const img = document.getElementById("logoImg");
-      const svg = document.getElementById("logoSvg");
-      img.src = LOGO_IMG_URL;
-      img.classList.remove("hidden");
-      svg.classList.add("hidden");
-    }
-  }
-
-  function carregarDB() {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      try {
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed.carros && parsed.motoristas && parsed.escalas) return parsed;
-      } catch (e) {}
-    }
-    return JSON.parse(JSON.stringify(PADRAO_INICIAL));
+      }
+    } catch {}
+    return JSON.parse(JSON.stringify(INITIAL_DATA));
   }
 
-  function salvarDB() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    renderizarTudo();
-  }
-
-  function restaurarPadrao() {
-    if (!confirm("Restaurar os dados iniciais do quadro de São Francisco do Conde / BA?")) return;
-    db = JSON.parse(JSON.stringify(PADRAO_INICIAL));
-    const hoje = new Date().toISOString().slice(0, 10);
-    document.getElementById("dataOperacao").value = hoje;
-    document.getElementById("fEscData").value = hoje;
-    salvarDB();
+  function saveData() {
+    localStorage.setItem(STORE_KEY, JSON.stringify(db));
+    renderAll();
   }
 
   window.addEventListener("DOMContentLoaded", () => {
-    aplicarLogoConfigurado();
+    if (LOGO_IMG_URL) {
+      document.getElementById("logoImg").src = LOGO_IMG_URL;
+      document.getElementById("logoImg").classList.remove("hidden");
+      document.getElementById("logoSvg").classList.add("hidden");
+    }
     const hoje = new Date().toISOString().slice(0, 10);
-    document.getElementById("dataOperacao").value = hoje;
-    document.getElementById("fEscData").value = hoje;
+    document.getElementById("dataGlobal").value = hoje;
+    document.getElementById("fData").value = hoje;
     document.getElementById("hMes").value = hoje.slice(0, 7);
-    renderizarTudo();
+    renderAll();
   });
 
-  function irModo(modo) {
+  function setModo(modo) {
     ["quadro", "escala", "historico", "motoristas"].forEach(m => {
-      document.getElementById("view-" + m).classList.toggle("hidden", m !== modo);
-      document.getElementById("nav-" + m).classList.toggle("active", m === modo);
+      document.getElementById("sec-" + m).classList.toggle("hidden", m !== modo);
+      document.getElementById("tab-" + m).classList.toggle("active", m === modo);
     });
-    if (modo === "historico") renderizarHistorico();
+    if (modo === "historico") renderHistorico();
   }
 
-  function sincronizarDataGlobal() {
-    document.getElementById("fEscData").value = document.getElementById("dataOperacao").value;
-    renderizarTudo();
+  function activeDate() {
+    return document.getElementById("dataGlobal").value || new Date().toISOString().slice(0, 10);
   }
 
-  function sincronizarDataFromForm(id) {
-    document.getElementById("dataOperacao").value = document.getElementById(id).value;
-    renderizarTudo();
+  function onDataGlobalChange() {
+    document.getElementById("fData").value = activeDate();
+    renderAll();
   }
 
-  function dataAtiva() {
-    return document.getElementById("dataOperacao").value || new Date().toISOString().slice(0, 10);
+  function onFormDateChange() {
+    document.getElementById("dataGlobal").value = document.getElementById("fData").value;
+    renderAll();
   }
 
-  function mapSetorQuadroParaEscala(setorQuadro) {
-    return setorQuadro === "ESCOLAR" ? "Escolar" : "Linha";
+  function getCarEscala(car, dt) {
+    return db.escalas.find(e => e.data === dt && (e.carroId === car.id || e.prefixo === car.prefixo));
   }
 
-  function escalasDaData(dt) {
-    return db.escalas.filter(e => e.data === dt);
+  function resetPadrao() {
+    if (!confirm("Restaurar os dados do quadro original?")) return;
+    db = JSON.parse(JSON.stringify(INITIAL_DATA));
+    saveData();
   }
 
-  function escalaDoCarroNaData(carro, dt) {
-    return db.escalas.find(e => e.data === dt && (e.carroId === carro.id || e.prefixo === carro.prefixo));
-  }
+  function renderAll() {
+    const dt = activeDate();
+    const q = document.getElementById("busca").value.trim().toLowerCase();
 
-  function renderizarTudo() {
-    const dt = dataAtiva();
-    const termo = document.getElementById("buscaQuadro").value.trim().toLowerCase();
-    const escDia = escalasDaData(dt);
-
-    const bateBusca = (c) => {
-      if (!termo) return true;
-      const esc = escalaDoCarroNaData(c, dt);
-      const nomeMot = esc ? esc.motoristaNome.toLowerCase() : "";
-      return c.prefixo.toLowerCase().includes(termo) ||
-             c.detalhe.toLowerCase().includes(termo) ||
-             nomeMot.includes(termo);
+    const match = (c) => {
+      if (!q) return true;
+      const esc = getCarEscala(c, dt);
+      const mot = esc ? esc.motoristaNome.toLowerCase() : "";
+      return c.prefixo.toLowerCase().includes(q) || c.detalhe.toLowerCase().includes(q) || mot.includes(q);
     };
 
-    const makeCarCard = (c) => {
-      const esc = escalaDoCarroNaData(c, dt);
+    const carCard = (c) => {
+      const esc = getCarEscala(c, dt);
       const cls = [
-        "car-card",
+        "car-item",
+        esc ? "" : "no-driver",
         c.status === "RETIDO" ? "retido" : "",
-        c.status === "RESERVA" ? "reserva" : "",
-        esc ? "escalado" : ""
+        c.status === "RESERVA" ? "reserva" : ""
       ].filter(Boolean).join(" ");
 
-      const driverHtml = esc
-        ? `<span class="driver-active">Mot: ${esc.motoristaNome} (${esc.turno})</span>`
-        : `<span class="driver-none">Sem motorista (${formatarBR(dt)})</span>`;
-
       return `
-        <div class="${cls}" onclick="abrirModalCarro('${c.id}')" title="Clique para escalar motorista ou editar carro">
-          <div class="car-top">
-            <span class="car-prefix">${c.prefixo}</span>
-            ${c.branco ? `<span class="tag-white">BRANCO</span>` : ""}
+        <div class="${cls}" onclick="openCarModal('${c.id}')">
+          <div class="car-line1">
+            <span class="car-num">${c.prefixo}</span>
+            <span class="car-dest">${c.detalhe}</span>
           </div>
-          <div class="car-regiao">${c.detalhe}</div>
-          <div class="car-driver-row">${driverHtml}</div>
+          <div class="car-line2">
+            ${esc
+              ? `<span class="drv-on">${esc.motoristaNome} (${esc.turno})</span>`
+              : `<span class="drv-off">Sem motorista</span>`}
+            ${c.branco ? `<span class="tag-branco">BRANCO</span>` : ""}
+          </div>
         </div>
       `;
     };
 
-    const escList = db.carros.filter(c => c.setor === "ESCOLAR" && bateBusca(c));
-    const midEsc = Math.ceil(escList.length / 2);
-    document.getElementById("boxEscolar").innerHTML = `
-      <div class="col-stack-items">${escList.slice(0, midEsc).map(makeCarCard).join("")}</div>
-      <div class="col-stack-items">${escList.slice(midEsc).map(makeCarCard).join("")}</div>
+    const escList = db.carros.filter(c => c.setor === "ESCOLAR" && match(c));
+    const halfEsc = Math.ceil(escList.length / 2);
+    document.getElementById("gEscolar").innerHTML = `
+      <div class="list-col">${escList.slice(0, halfEsc).map(carCard).join("")}</div>
+      <div class="list-col">${escList.slice(halfEsc).map(carCard).join("")}</div>
     `;
     document.getElementById("cEscolar").textContent = escList.length;
 
-    const mddList = db.carros.filter(c => c.setor === "MDD" && bateBusca(c));
-    const sfcList = db.carros.filter(c => c.setor === "SFC" && bateBusca(c));
-    document.getElementById("boxMDD").innerHTML = mddList.map(makeCarCard).join("");
-    document.getElementById("boxSFC").innerHTML = sfcList.map(makeCarCard).join("");
+    const mddList = db.carros.filter(c => c.setor === "MDD" && match(c));
+    const sfcList = db.carros.filter(c => c.setor === "SFC" && match(c));
+    document.getElementById("gMDD").innerHTML = mddList.map(carCard).join("");
+    document.getElementById("gSFC").innerHTML = sfcList.map(carCard).join("");
     document.getElementById("cMddSfc").textContent = mddList.length + sfcList.length;
 
-    const rodList = db.carros.filter(c => c.setor === "RODOVIARIO" && bateBusca(c));
-    const midRod = Math.ceil(rodList.length / 2);
-    document.getElementById("boxRod").innerHTML = `
-      <div class="col-stack-items">${rodList.slice(0, midRod).map(makeCarCard).join("")}</div>
-      <div class="col-stack-items">${rodList.slice(midRod).map(makeCarCard).join("")}</div>
+    const rodList = db.carros.filter(c => c.setor === "RODOVIARIO" && match(c));
+    const halfRod = Math.ceil(rodList.length / 2);
+    document.getElementById("gRod").innerHTML = `
+      <div class="list-col">${rodList.slice(0, halfRod).map(carCard).join("")}</div>
+      <div class="list-col">${rodList.slice(halfRod).map(carCard).join("")}</div>
     `;
     document.getElementById("cRod").textContent = rodList.length;
 
-    const urbList = db.carros.filter(c => c.setor === "URBANO" && bateBusca(c));
-    const midUrb = Math.ceil(urbList.length / 2);
-    document.getElementById("boxUrb").innerHTML = `
-      <div class="col-stack-items">${urbList.slice(0, midUrb).map(makeCarCard).join("")}</div>
-      <div class="col-stack-items">${urbList.slice(midUrb).map(makeCarCard).join("")}</div>
+    const urbList = db.carros.filter(c => c.setor === "URBANO" && match(c));
+    const halfUrb = Math.ceil(urbList.length / 2);
+    document.getElementById("gUrb").innerHTML = `
+      <div class="list-col">${urbList.slice(0, halfUrb).map(carCard).join("")}</div>
+      <div class="list-col">${urbList.slice(halfUrb).map(carCard).join("")}</div>
     `;
     document.getElementById("cUrb").textContent = urbList.length;
 
     const retList = db.retencao.filter(r =>
-      !termo || r.prefixo.toLowerCase().includes(termo) || r.motivo.toLowerCase().includes(termo)
+      !q || r.prefixo.toLowerCase().includes(q) || r.motivo.toLowerCase().includes(q)
     );
-    document.getElementById("boxRet").innerHTML = retList.length
+    document.getElementById("gRet").innerHTML = retList.length
       ? retList.map(r => `
-          <div class="ret-card" onclick="abrirModalRet('${r.id}')">
-            <span class="p">${r.prefixo}</span>
-            <span class="m">${r.motivo}</span>
+          <div class="ret-row" onclick="openRetModal('${r.id}')">
+            <strong>${r.prefixo}</strong>
+            <span>${r.motivo}</span>
           </div>
         `).join("")
-      : `<div style="color:var(--muted); font-size:0.82rem; text-align:center;">Sem retenções.</div>`;
+      : `<div style="color:var(--muted); font-size:0.8rem;">Nenhuma retenção.</div>`;
 
     const brancos = [...new Set(db.carros.filter(c => c.branco).map(c => c.prefixo))];
     document.getElementById("cBrancos").textContent = brancos.length;
-    document.getElementById("boxBrancos").innerHTML = brancos.map(p => `<span class="chip-w">${p}</span>`).join("");
+    document.getElementById("gBrancos").innerHTML = brancos.map(p => `<span class="branco-pill">${p}</span>`).join("");
 
-    document.getElementById("boxTraf").innerHTML = db.trafego.map(t => `
-      <div class="traf-item"><strong>${t.nome}</strong><span>${t.horario}</span></div>
+    document.getElementById("gTraf").innerHTML = db.trafego.map(t => `
+      <div class="traf-box"><strong>${t.nome}</strong><span>${t.horario}</span></div>
     `).join("");
 
-    document.getElementById("kCarros").textContent = db.carros.length;
-    document.getElementById("kEscalados").textContent = escDia.length;
-    document.getElementById("kEscolar").textContent = db.carros.filter(c => c.setor === "ESCOLAR").length;
-    document.getElementById("kMddSfc").textContent = db.carros.filter(c => c.setor === "MDD" || c.setor === "SFC").length;
-    document.getElementById("kRodUrb").textContent = db.carros.filter(c => c.setor === "RODOVIARIO" || c.setor === "URBANO").length;
-    document.getElementById("kRet").textContent = db.retencao.length;
+    document.getElementById("sCarros").textContent = db.carros.length;
+    document.getElementById("sEscalados").textContent = db.escalas.filter(e => e.data === dt).length;
+    document.getElementById("sEscolar").textContent = db.carros.filter(c => c.setor === "ESCOLAR").length;
+    document.getElementById("sMddSfc").textContent = db.carros.filter(c => c.setor === "MDD" || c.setor === "SFC").length;
+    document.getElementById("sRodUrb").textContent = db.carros.filter(c => c.setor === "RODOVIARIO" || c.setor === "URBANO").length;
+    document.getElementById("sRet").textContent = db.retencao.length;
 
-    renderizarFormularioEscala();
-    renderizarTabelaEscalas();
-    renderizarMotoristas();
-    renderizarSelectHistorico();
-    renderizarHistorico();
+    renderEscalaForm();
+    renderEscalasTable();
+    renderMotoristas();
+    renderHistoricoSelect();
+    renderHistorico();
   }
 
-  function abrirModalCarro(id = "") {
-    const dt = dataAtiva();
+  function openCarModal(id = "") {
+    const dt = activeDate();
     document.getElementById("mcId").value = "";
     document.getElementById("mcPrefixo").value = "";
     document.getElementById("mcSetor").value = "URBANO";
-    document.getElementById("mcRegiao").value = "";
+    document.getElementById("mcDetalhe").value = "";
     document.getElementById("mcTurno").value = "Manhã";
     document.getElementById("mcStatus").value = "OPERANDO";
     document.getElementById("mcBranco").checked = false;
-    document.getElementById("btnExcCarro").classList.add("hidden");
+    document.getElementById("btnDelCar").classList.add("hidden");
 
     const ativos = db.motoristas.filter(m => m.status === "Ativo").sort((a, b) => a.nome.localeCompare(b.nome));
-    const selMot = document.getElementById("mcMotorista");
-    selMot.innerHTML = `<option value="">-- Sem motorista nesta data --</option>` +
+    const sel = document.getElementById("mcMot");
+    sel.innerHTML = `<option value="">-- Sem motorista --</option>` +
       ativos.map(m => `<option value="${m.id}">${m.nome} (${m.setor})</option>`).join("");
 
     if (id) {
       const c = db.carros.find(x => x.id === id);
       if (!c) return;
-      document.getElementById("mcTitulo").textContent = `Carro ${c.prefixo} — ${formatarBR(dt)}`;
+      document.getElementById("mcTitle").textContent = `Carro ${c.prefixo} (${fmtDate(dt)})`;
       document.getElementById("mcId").value = c.id;
       document.getElementById("mcPrefixo").value = c.prefixo;
       document.getElementById("mcSetor").value = c.setor;
-      document.getElementById("mcRegiao").value = c.detalhe;
+      document.getElementById("mcDetalhe").value = c.detalhe;
       document.getElementById("mcStatus").value = c.status;
       document.getElementById("mcBranco").checked = !!c.branco;
-      document.getElementById("btnExcCarro").classList.remove("hidden");
-
-      const escAtual = escalaDoCarroNaData(c, dt);
-      if (escAtual) {
-        selMot.value = escAtual.motoristaId;
-        document.getElementById("mcTurno").value = escAtual.turno || "Manhã";
+      document.getElementById("btnDelCar").classList.remove("hidden");
+      const esc = getCarEscala(c, dt);
+      if (esc) {
+        sel.value = esc.motoristaId;
+        document.getElementById("mcTurno").value = esc.turno || "Manhã";
       }
     } else {
-      document.getElementById("mcTitulo").textContent = "Novo Carro no Quadro";
+      document.getElementById("mcTitle").textContent = "Novo Veículo";
     }
-
-    document.getElementById("modalCarro").classList.add("open");
+    document.getElementById("modalCar").classList.add("open");
   }
 
-  function salvarCarroModal() {
-    const dt = dataAtiva();
+  function saveCarModal() {
+    const dt = activeDate();
     const id = document.getElementById("mcId").value;
     const prefixo = document.getElementById("mcPrefixo").value.trim().toUpperCase();
     const setor = document.getElementById("mcSetor").value;
-    const detalhe = document.getElementById("mcRegiao").value.trim().toUpperCase();
+    const detalhe = document.getElementById("mcDetalhe").value.trim().toUpperCase();
     const status = document.getElementById("mcStatus").value;
     const branco = document.getElementById("mcBranco").checked;
-    const motId = document.getElementById("mcMotorista").value;
+    const motId = document.getElementById("mcMot").value;
     const turno = document.getElementById("mcTurno").value;
 
-    if (!prefixo || !detalhe) return alert("Preencha o prefixo e a região/referência.");
+    if (!prefixo || !detalhe) return alert("Preencha prefixo e região/referência.");
 
-    const carroIdFinal = id || ("c_" + Date.now());
+    const carId = id || ("c_" + Date.now());
     if (id) {
       const idx = db.carros.findIndex(x => x.id === id);
       if (idx !== -1) db.carros[idx] = { id, setor, prefixo, detalhe, status, branco };
     } else {
-      db.carros.push({ id: carroIdFinal, setor, prefixo, detalhe, status, branco });
+      db.carros.push({ id: carId, setor, prefixo, detalhe, status, branco });
     }
 
-    db.escalas = db.escalas.filter(e => !(e.data === dt && (e.carroId === carroIdFinal || e.prefixo === prefixo)));
+    db.escalas = db.escalas.filter(e => !(e.data === dt && (e.carroId === carId || e.prefixo === prefixo)));
 
     if (motId) {
       const mot = db.motoristas.find(m => m.id === motId);
       if (mot) {
         db.escalas = db.escalas.filter(e => !(e.data === dt && e.motoristaId === mot.id));
-        const setorEsc = mapSetorQuadroParaEscala(setor);
+        const secMap = setor === "ESCOLAR" ? "Escolar" : "Linha";
         db.escalas.push({
           id: "esc_" + Date.now() + "_" + Math.floor(Math.random() * 999),
           data: dt,
-          setorEscala: setorEsc,
+          setorEscala: secMap,
           motoristaId: mot.id,
           motoristaNome: mot.nome,
           setorOrigem: mot.setor,
-          carroId: carroIdFinal,
+          carroId: carId,
           prefixo,
           turno,
           rota: detalhe,
-          excecao: mot.setor !== setorEsc
+          excecao: mot.setor !== secMap
         });
       }
     }
 
-    fecharModal("modalCarro");
-    salvarDB();
+    closeModal("modalCar");
+    saveData();
   }
 
-  function excluirCarro() {
+  function delCar() {
     const id = document.getElementById("mcId").value;
-    if (!confirm("Excluir este carro do quadro?")) return;
+    if (!confirm("Excluir este veículo?")) return;
     db.carros = db.carros.filter(x => x.id !== id);
-    fecharModal("modalCarro");
-    salvarDB();
+    closeModal("modalCar");
+    saveData();
   }
 
-  function escolherSetorEsc(setor, btn) {
-    setorEscAtual = setor;
-    excecaoAtiva = false;
+  function selectSectorEsc(sec, btn) {
+    setorEsc = sec;
+    excLiberada = false;
     document.querySelectorAll(".sec-tab").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-    document.getElementById("lblSetorEsc").textContent = setor;
-    renderizarFormularioEscala();
+    document.getElementById("lblSetorEsc").textContent = sec;
+    renderEscalaForm();
   }
 
-  function toggleExcecao() {
-    if (excecaoAtiva) {
-      excecaoAtiva = false;
-      renderizarFormularioEscala();
+  function toggleExcModal() {
+    if (excLiberada) {
+      excLiberada = false;
+      renderEscalaForm();
       return;
     }
-    document.getElementById("inpSenha").value = "";
-    document.getElementById("modalSenha").classList.add("open");
-    setTimeout(() => document.getElementById("inpSenha").focus(), 80);
+    document.getElementById("pwdInput").value = "";
+    document.getElementById("modalPwd").classList.add("open");
   }
 
-  function confirmarSenha() {
-    if (document.getElementById("inpSenha").value !== SENHA_EXCECAO) {
-      return alert("Senha incorreta!");
-    }
-    excecaoAtiva = true;
-    fecharModal("modalSenha");
-    renderizarFormularioEscala();
+  function confirmPwd() {
+    if (document.getElementById("pwdInput").value !== SENHA_EXCECAO) return alert("Senha incorreta.");
+    excLiberada = true;
+    closeModal("modalPwd");
+    renderEscalaForm();
   }
 
-  function renderizarFormularioEscala() {
-    const dt = document.getElementById("fEscData").value || dataAtiva();
-    const banner = document.getElementById("bannerBarreira");
-    const txt = document.getElementById("txtBarreira");
-    const btn = document.getElementById("btnExc");
+  function renderEscalaForm() {
+    const dt = document.getElementById("fData").value || activeDate();
+    const bar = document.getElementById("barrierBar");
+    const msg = document.getElementById("barrierMsg");
+    const btn = document.getElementById("btnExcToggle");
 
-    if (excecaoAtiva) {
-      banner.classList.add("open-exc");
-      txt.innerHTML = `Exceção Liberada: todos os motoristas ativos estão disponíveis para escalar em <strong>${setorEscAtual}</strong>.`;
+    if (excLiberada) {
+      bar.classList.add("unlocked");
+      msg.textContent = `Exceção liberada para o setor ${setorEsc}.`;
       btn.textContent = "Bloquear Novamente";
-      btn.className = "btn btn-danger btn-sm";
+      btn.className = "btn btn-danger";
     } else {
-      banner.classList.remove("open-exc");
-      txt.innerHTML = `Barreira Ativa: exibindo apenas motoristas ativos do setor <strong>${setorEscAtual}</strong>.`;
+      bar.classList.remove("unlocked");
+      msg.textContent = `Barreira ativa: apenas motoristas ativos do setor ${setorEsc}.`;
       btn.textContent = "Liberar Exceção (Senha)";
-      btn.className = "btn btn-warning btn-sm";
+      btn.className = "btn btn-warn";
     }
 
-    const jaEscalados = new Set(db.escalas.filter(e => e.data === dt).map(e => e.motoristaId));
-    let cands = db.motoristas.filter(m => m.status === "Ativo");
-    if (!excecaoAtiva) cands = cands.filter(m => m.setor === setorEscAtual);
-    cands.sort((a, b) => a.nome.localeCompare(b.nome));
+    const busy = new Set(db.escalas.filter(e => e.data === dt).map(e => e.motoristaId));
+    let list = db.motoristas.filter(m => m.status === "Ativo");
+    if (!excLiberada) list = list.filter(m => m.setor === setorEsc);
+    list.sort((a, b) => a.nome.localeCompare(b.nome));
 
-    const selMot = document.getElementById("fEscMotorista");
-    selMot.innerHTML = `<option value="">-- Selecione --</option>` + cands.map(m => {
-      const dup = jaEscalados.has(m.id);
-      const tagExc = m.setor !== setorEscAtual ? ` [${m.setor} - Exceção]` : "";
-      return `<option value="${m.id}" ${dup ? "disabled" : ""}>${m.nome}${tagExc}${dup ? " (Já escalado no dia)" : ""}</option>`;
-    }).join("");
+    document.getElementById("fMot").innerHTML = `<option value="">-- Selecione --</option>` +
+      list.map(m => {
+        const dup = busy.has(m.id);
+        const tag = m.setor !== setorEsc ? ` [${m.setor} - Exceção]` : "";
+        return `<option value="${m.id}" ${dup ? "disabled" : ""}>${m.nome}${tag}${dup ? " (Já escalado)" : ""}</option>`;
+      }).join("");
 
-    const selCarro = document.getElementById("fEscCarro");
-    selCarro.innerHTML = `<option value="">-- Sem vínculo de carro --</option>` +
-      db.carros.map(c => `<option value="${c.id}">${c.prefixo} — ${c.detalhe} (${c.setor})</option>`).join("");
+    document.getElementById("fCarro").innerHTML = `<option value="">-- Sem carro --</option>` +
+      db.carros.map(c => `<option value="${c.id}">${c.prefixo} — ${c.detalhe}</option>`).join("");
   }
 
-  function lancarEscalaForm(e) {
+  function addEscala(e) {
     e.preventDefault();
-    const dt = document.getElementById("fEscData").value;
-    const motId = document.getElementById("fEscMotorista").value;
-    const carroId = document.getElementById("fEscCarro").value;
-    const turno = document.getElementById("fEscTurno").value;
-    const rota = document.getElementById("fEscRota").value.trim();
+    const dt = document.getElementById("fData").value;
+    const motId = document.getElementById("fMot").value;
+    const carId = document.getElementById("fCarro").value;
+    const turno = document.getElementById("fTurno").value;
+    const rota = document.getElementById("fRota").value.trim();
 
-    if (!dt || !motId) return alert("Selecione data e motorista.");
     const mot = db.motoristas.find(m => m.id === motId);
-    if (!mot || mot.status !== "Ativo") return alert("Motorista inválido ou inativo.");
-
+    if (!mot || mot.status !== "Ativo") return alert("Motorista inválido.");
     if (db.escalas.some(x => x.data === dt && x.motoristaId === mot.id)) {
-      return alert(`${mot.nome} já está escalado no dia ${formatarBR(dt)}.`);
+      return alert(`${mot.nome} já está escalado em ${fmtDate(dt)}.`);
+    }
+    if (mot.setor !== setorEsc && !excLiberada) {
+      return alert(`Bloqueio: ${mot.nome} pertence ao setor ${mot.setor}.`);
     }
 
-    let isExc = false;
-    if (mot.setor !== setorEscAtual) {
-      if (!excecaoAtiva) return alert(`Barreira de setor: ${mot.nome} pertence ao setor ${mot.setor}.`);
-      isExc = true;
-    }
-
-    const carroObj = carroId ? db.carros.find(c => c.id === carroId) : null;
-
+    const car = carId ? db.carros.find(c => c.id === carId) : null;
     db.escalas.push({
       id: "esc_" + Date.now() + "_" + Math.floor(Math.random() * 999),
       data: dt,
-      setorEscala: setorEscAtual,
+      setorEscala: setorEsc,
       motoristaId: mot.id,
       motoristaNome: mot.nome,
       setorOrigem: mot.setor,
-      carroId: carroObj ? carroObj.id : "",
-      prefixo: carroObj ? carroObj.prefixo : "",
+      carroId: car ? car.id : "",
+      prefixo: car ? car.prefixo : "",
       turno,
-      rota: rota || (carroObj ? carroObj.detalhe : ""),
-      excecao: isExc
+      rota: rota || (car ? car.detalhe : ""),
+      excecao: mot.setor !== setorEsc
     });
 
-    document.getElementById("fEscRota").value = "";
-    document.getElementById("dataOperacao").value = dt;
-    salvarDB();
+    document.getElementById("fRota").value = "";
+    document.getElementById("dataGlobal").value = dt;
+    saveData();
   }
 
-  function excluirEscala(id) {
-    if (!confirm("Remover este registro de escala?")) return;
+  function delEscala(id) {
+    if (!confirm("Remover escala?")) return;
     db.escalas = db.escalas.filter(x => x.id !== id);
-    salvarDB();
+    saveData();
   }
 
-  function renderizarTabelaEscalas() {
-    const dt = document.getElementById("fEscData").value || dataAtiva();
-    const lista = db.escalas.filter(e => e.data === dt);
-    const tbody = document.getElementById("tbodyEscalas");
-
-    if (!lista.length) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">Nenhuma escala lançada em ${formatarBR(dt)}.</td></tr>`;
+  function renderEscalasTable() {
+    const dt = document.getElementById("fData").value || activeDate();
+    const rows = db.escalas.filter(e => e.data === dt);
+    const tb = document.getElementById("tbEscalas");
+    if (!rows.length) {
+      tb.innerHTML = `<tr><td colspan="7" style="color:var(--muted)">Sem escalas em ${fmtDate(dt)}.</td></tr>`;
       return;
     }
-
-    tbody.innerHTML = lista.map(e => `
+    tb.innerHTML = rows.map(r => `
       <tr>
-        <td>${formatarBR(e.data)}</td>
-        <td><strong>${e.setorEscala}</strong> ${e.excecao ? `<span class="badge b-exc">Exceção</span>` : ""}</td>
-        <td><strong>${e.motoristaNome}</strong> <span style="color:var(--muted); font-size:0.78rem;">(${e.setorOrigem})</span></td>
-        <td>${e.prefixo || "-"}</td>
-        <td>${e.turno}</td>
-        <td>${e.rota || "-"}</td>
-        <td><button class="btn btn-danger btn-sm" onclick="excluirEscala('${e.id}')">Excluir</button></td>
+        <td>${fmtDate(r.data)}</td>
+        <td>${r.setorEscala} ${r.excecao ? `<span class="pill pill-warn">Exceção</span>` : ""}</td>
+        <td><strong>${r.motoristaNome}</strong></td>
+        <td>${r.prefixo || "-"}</td>
+        <td>${r.turno}</td>
+        <td>${r.rota || "-"}</td>
+        <td><button class="btn btn-danger" onclick="delEscala('${r.id}')">Excluir</button></td>
       </tr>
     `).join("");
   }
 
-  function renderizarSelectHistorico() {
+  function renderHistoricoSelect() {
     const sel = document.getElementById("hMot");
     const prev = sel.value;
     const ord = [...db.motoristas].sort((a, b) => a.nome.localeCompare(b.nome));
-    sel.innerHTML = `<option value="">-- Selecione um motorista --</option>` +
+    sel.innerHTML = `<option value="">-- Selecione --</option>` +
       ord.map(m => `<option value="${m.id}">${m.nome} (${m.setor})</option>`).join("");
-    if (prev && ord.some(m => m.id === prev)) sel.value = prev;
+    if (prev) sel.value = prev;
   }
 
-  function renderizarHistorico() {
+  function renderHistorico() {
     const motId = document.getElementById("hMot").value;
     const mes = document.getElementById("hMes").value;
-    const tbody = document.getElementById("tbodyHistorico");
+    const tb = document.getElementById("tbHistorico");
 
     if (!motId) {
-      document.getElementById("hDias").textContent = "0";
-      document.getElementById("hQtd").textContent = "0";
-      document.getElementById("hSetor").textContent = "-";
-      document.getElementById("hExc").textContent = "0";
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Selecione um motorista para ver os dias escalados.</td></tr>`;
+      document.getElementById("kDias").textContent = "0";
+      document.getElementById("kLanc").textContent = "0";
+      document.getElementById("kSetorFixo").textContent = "-";
+      document.getElementById("kExcQtd").textContent = "0";
+      tb.innerHTML = `<tr><td colspan="6" style="color:var(--muted)">Selecione um motorista.</td></tr>`;
       return;
     }
 
@@ -1438,51 +1452,50 @@
     if (mes) regs = regs.filter(e => e.data.startsWith(mes));
     regs.sort((a, b) => b.data.localeCompare(a.data));
 
-    document.getElementById("hDias").textContent = new Set(regs.map(r => r.data)).size;
-    document.getElementById("hQtd").textContent = regs.length;
-    document.getElementById("hSetor").textContent = mot ? mot.setor : "-";
-    document.getElementById("hExc").textContent = regs.filter(r => r.excecao).length;
+    document.getElementById("kDias").textContent = new Set(regs.map(r => r.data)).size;
+    document.getElementById("kLanc").textContent = regs.length;
+    document.getElementById("kSetorFixo").textContent = mot ? mot.setor : "-";
+    document.getElementById("kExcQtd").textContent = regs.filter(r => r.excecao).length;
 
     if (!regs.length) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Sem escalas no período.</td></tr>`;
+      tb.innerHTML = `<tr><td colspan="6" style="color:var(--muted)">Nenhum registro no período.</td></tr>`;
       return;
     }
 
-    tbody.innerHTML = regs.map(r => `
+    tb.innerHTML = regs.map(r => `
       <tr>
-        <td><strong>${formatarBR(r.data)}</strong></td>
+        <td><strong>${fmtDate(r.data)}</strong></td>
         <td>${r.setorEscala}</td>
         <td>${r.prefixo || "-"}</td>
         <td>${r.turno}</td>
         <td>${r.rota || "-"}</td>
-        <td>${r.excecao ? `<span class="badge b-exc">Exceção</span>` : `<span class="badge b-ok">Normal</span>`}</td>
+        <td>${r.excecao ? `<span class="pill pill-warn">Exceção</span>` : `<span class="pill pill-ok">Normal</span>`}</td>
       </tr>
     `).join("");
   }
 
-  function salvarMotorista(e) {
+  function saveMotorista(e) {
     e.preventDefault();
     const id = document.getElementById("mId").value;
     const obj = {
-      id: id || ("mot_" + Date.now()),
+      id: id || ("m_" + Date.now()),
       nome: document.getElementById("mNome").value.trim(),
       matricula: document.getElementById("mMat").value.trim(),
       telefone: document.getElementById("mTel").value.trim(),
       setor: document.getElementById("mSetor").value,
       status: document.getElementById("mStatus").value
     };
-    if (!obj.nome) return alert("Informe o nome.");
     if (id) {
       const idx = db.motoristas.findIndex(x => x.id === id);
       if (idx !== -1) db.motoristas[idx] = obj;
     } else {
       db.motoristas.push(obj);
     }
-    limparFormMot();
-    salvarDB();
+    resetFormMot();
+    saveData();
   }
 
-  function editarMotorista(id) {
+  function editMotorista(id) {
     const m = db.motoristas.find(x => x.id === id);
     if (!m) return;
     document.getElementById("mId").value = m.id;
@@ -1491,65 +1504,64 @@
     document.getElementById("mTel").value = m.telefone || "";
     document.getElementById("mSetor").value = m.setor;
     document.getElementById("mStatus").value = m.status;
-    document.getElementById("titFormMot").textContent = "Editar Motorista";
-    document.getElementById("btnCancMot").classList.remove("hidden");
+    document.getElementById("hFormMot").textContent = "Editar Motorista";
+    document.getElementById("btnCancelMot").classList.remove("hidden");
   }
 
-  function limparFormMot() {
+  function resetFormMot() {
     document.getElementById("mId").value = "";
     document.getElementById("mNome").value = "";
     document.getElementById("mMat").value = "";
     document.getElementById("mTel").value = "";
     document.getElementById("mSetor").value = "Linha";
     document.getElementById("mStatus").value = "Ativo";
-    document.getElementById("titFormMot").textContent = "Cadastrar Motorista";
-    document.getElementById("btnCancMot").classList.add("hidden");
+    document.getElementById("hFormMot").textContent = "Cadastrar Motorista";
+    document.getElementById("btnCancelMot").classList.add("hidden");
   }
 
-  function excluirMotorista(id, nome) {
+  function delMotorista(id, nome) {
     if (!confirm(`Excluir "${nome}"?`)) return;
     db.motoristas = db.motoristas.filter(x => x.id !== id);
-    salvarDB();
+    saveData();
   }
 
-  function renderizarMotoristas() {
-    const tbody = document.getElementById("tbodyMotoristas");
+  function renderMotoristas() {
     const ord = [...db.motoristas].sort((a, b) => a.nome.localeCompare(b.nome));
-    tbody.innerHTML = ord.map(m => `
+    document.getElementById("tbMotoristas").innerHTML = ord.map(m => `
       <tr>
         <td><strong>${m.nome}</strong></td>
         <td>${m.matricula || "-"}</td>
         <td>${m.setor}</td>
         <td>${m.telefone || "-"}</td>
-        <td><span class="badge ${m.status === "Ativo" ? "b-ok" : "b-off"}">${m.status}</span></td>
+        <td><span class="pill ${m.status === "Ativo" ? "pill-ok" : "pill-warn"}">${m.status}</span></td>
         <td>
-          <button class="btn btn-outline btn-sm" onclick="editarMotorista('${m.id}')">Editar</button>
-          <button class="btn btn-danger btn-sm" onclick="excluirMotorista('${m.id}', '${m.nome}')">Excluir</button>
+          <button class="btn btn-light" onclick="editMotorista('${m.id}')">Editar</button>
+          <button class="btn btn-danger" onclick="delMotorista('${m.id}', '${m.nome}')">Excluir</button>
         </td>
       </tr>
     `).join("");
   }
 
-  function abrirModalRet(id = "") {
+  function openRetModal(id = "") {
     if (id) {
       const r = db.retencao.find(x => x.id === id);
-      document.getElementById("rId").value = r.id;
-      document.getElementById("rPrefixo").value = r.prefixo;
-      document.getElementById("rMotivo").value = r.motivo;
-      document.getElementById("btnExcRet").classList.remove("hidden");
+      document.getElementById("mrId").value = r.id;
+      document.getElementById("mrPrefixo").value = r.prefixo;
+      document.getElementById("mrMotivo").value = r.motivo;
+      document.getElementById("btnDelRet").classList.remove("hidden");
     } else {
-      document.getElementById("rId").value = "";
-      document.getElementById("rPrefixo").value = "";
-      document.getElementById("rMotivo").value = "";
-      document.getElementById("btnExcRet").classList.add("hidden");
+      document.getElementById("mrId").value = "";
+      document.getElementById("mrPrefixo").value = "";
+      document.getElementById("mrMotivo").value = "";
+      document.getElementById("btnDelRet").classList.add("hidden");
     }
     document.getElementById("modalRet").classList.add("open");
   }
 
-  function salvarRet() {
-    const id = document.getElementById("rId").value;
-    const prefixo = document.getElementById("rPrefixo").value.trim().toUpperCase();
-    const motivo = document.getElementById("rMotivo").value.trim().toUpperCase();
+  function saveRet() {
+    const id = document.getElementById("mrId").value;
+    const prefixo = document.getElementById("mrPrefixo").value.trim().toUpperCase();
+    const motivo = document.getElementById("mrMotivo").value.trim().toUpperCase();
     if (!prefixo || !motivo) return alert("Preencha prefixo e motivo.");
     if (id) {
       const idx = db.retencao.findIndex(x => x.id === id);
@@ -1557,39 +1569,38 @@
     } else {
       db.retencao.push({ id: "ret_" + Date.now(), prefixo, motivo });
     }
-    fecharModal("modalRet");
-    salvarDB();
+    closeModal("modalRet");
+    saveData();
   }
 
-  function excluirRet() {
-    const id = document.getElementById("rId").value;
+  function delRet() {
+    const id = document.getElementById("mrId").value;
     db.retencao = db.retencao.filter(x => x.id !== id);
-    fecharModal("modalRet");
-    salvarDB();
+    closeModal("modalRet");
+    saveData();
   }
 
-  function editarTrafego() {
-    const atual = db.trafego.map(t => `${t.nome}: ${t.horario}`).join("\n");
-    const novo = prompt("Edite o horário do tráfego (um por linha no formato NOME: HORÁRIO):", atual);
-    if (novo === null) return;
-    db.trafego = novo.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+  function editTrafego() {
+    const cur = db.trafego.map(t => `${t.nome}: ${t.horario}`).join("\n");
+    const next = prompt("Edite o horário do tráfego (um por linha: NOME: HORÁRIO):", cur);
+    if (next === null) return;
+    db.trafego = next.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
       const [nome, ...rest] = l.split(":");
       return { nome: nome.trim().toUpperCase(), horario: rest.join(":").trim() };
     });
-    salvarDB();
+    saveData();
   }
 
-  function copiarWhatsApp() {
-    const dt = dataAtiva();
-    let txt = `*ATLÂNTICO - FROTA & ESCALA SFC / BA (${formatarBR(dt)})*\n\n`;
+  function copyWhatsApp() {
+    const dt = activeDate();
+    let txt = `*ATLÂNTICO - FROTA & ESCALA SFC / BA (${fmtDate(dt)})*\n\n`;
     ["ESCOLAR", "MDD", "SFC", "RODOVIARIO", "URBANO"].forEach(setor => {
-      const lista = db.carros.filter(c => c.setor === setor);
-      if (lista.length) {
+      const items = db.carros.filter(c => c.setor === setor);
+      if (items.length) {
         txt += `*${setor}*\n`;
-        lista.forEach(c => {
-          const esc = escalaDoCarroNaData(c, dt);
-          const motTxt = esc ? ` -> Mot: ${esc.motoristaNome} (${esc.turno})` : "";
-          txt += `• ${c.prefixo} - ${c.detalhe}${motTxt}\n`;
+        items.forEach(c => {
+          const esc = getCarEscala(c, dt);
+          txt += `• ${c.prefixo} - ${c.detalhe}${esc ? ` (${esc.motoristaNome})` : ""}\n`;
         });
         txt += `\n`;
       }
@@ -1598,42 +1609,42 @@
       txt += `*RETENÇÃO*\n`;
       db.retencao.forEach(r => { txt += `• ${r.prefixo}: ${r.motivo}\n`; });
     }
-    navigator.clipboard.writeText(txt.trim()).then(() => alert("Resumo sincronizado copiado para o WhatsApp!"));
+    navigator.clipboard.writeText(txt.trim()).then(() => alert("Resumo copiado para o WhatsApp."));
   }
 
-  function exportarJSON() {
+  function exportBackup() {
     const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `atlantico-frota-escala-${dataAtiva()}.json`;
+    a.download = `atlantico-frota-${activeDate()}.json`;
     a.click();
   }
 
-  function importarJSON(e) {
-    const file = e.target.files[0];
-    if (!file) return;
+  function importBackup(e) {
+    const f = e.target.files[0];
+    if (!f) return;
     const r = new FileReader();
     r.onload = () => {
       try {
         const d = JSON.parse(r.result);
         if (d.carros && d.motoristas && d.escalas) {
           db = d;
-          salvarDB();
-          alert("Backup importado!");
+          saveData();
+          alert("Backup importado.");
         }
       } catch {
-        alert("Arquivo JSON inválido.");
+        alert("Arquivo inválido.");
       }
     };
-    r.readAsText(file);
+    r.readAsText(f);
     e.target.value = "";
   }
 
-  function fecharModal(id) {
+  function closeModal(id) {
     document.getElementById(id).classList.remove("open");
   }
 
-  function formatarBR(iso) {
+  function fmtDate(iso) {
     if (!iso) return "--/--/----";
     const p = String(iso).split("-");
     return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
