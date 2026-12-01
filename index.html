@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Atlântico — Frota e Escala (SFC / BA)</title>
+  <title>Atlântico — Frota, Escala e Escala Urbana PDF (SFC / BA)</title>
   <style>
     :root {
       --bg: #e6ecee;
@@ -43,7 +43,7 @@
       color: var(--text);
       font-size: 14px;
       line-height: 1.35;
-      padding-bottom: 32px;
+      padding-bottom: 36px;
     }
 
     /* Cabeçalho */
@@ -62,12 +62,7 @@
       z-index: 40;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 12px; }
     .logo-box {
       display: inline-flex;
       align-items: center;
@@ -77,7 +72,6 @@
       padding: 4px 9px;
       height: 40px;
     }
-
     .logo-box svg { height: 26px; width: auto; display: block; }
     .logo-box img { height: 28px; width: auto; display: block; border-radius: 3px; }
 
@@ -89,19 +83,9 @@
       color: #99f6e4;
       text-transform: uppercase;
     }
+    .brand-txt strong { font-size: 1rem; font-weight: 800; color: #ffffff; }
 
-    .brand-txt strong {
-      font-size: 1rem;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .nav-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
+    .nav-group { display: flex; flex-wrap: wrap; gap: 6px; }
     .nav-btn {
       background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
@@ -112,21 +96,10 @@
       font-weight: 700;
       cursor: pointer;
     }
-
     .nav-btn:hover { background: rgba(255, 255, 255, 0.22); }
-    .nav-btn.active {
-      background: #ffffff;
-      color: var(--teal-dark);
-      border-color: #ffffff;
-    }
+    .nav-btn.active { background: #ffffff; color: var(--teal-dark); border-color: #ffffff; }
 
-    .tools {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
+    .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .input-top {
       background: #ffffff;
       color: var(--text);
@@ -136,10 +109,8 @@
       font-size: 0.82rem;
       font-weight: 600;
     }
+    .input-search { width: 175px; }
 
-    .input-search { width: 190px; }
-
-    /* Botões sólidos com contraste garantido */
     .btn {
       border: 1px solid transparent;
       border-radius: 6px;
@@ -151,7 +122,6 @@
       align-items: center;
       gap: 4px;
     }
-
     .btn-teal { background: #14b8a6; color: #042f2e; border-color: #5eead4; }
     .btn-teal:hover { background: #2dd4bf; }
     .btn-primary { background: var(--teal); color: #ffffff; }
@@ -161,11 +131,7 @@
     .btn-warn { background: #f59e0b; color: #0f172a; }
     .btn-danger { background: var(--red); color: #ffffff; }
 
-    .container {
-      max-width: 1520px;
-      margin: 12px auto 0;
-      padding: 0 14px;
-    }
+    .container { max-width: 1520px; margin: 12px auto 0; padding: 0 14px; }
 
     /* Barra de resumo única */
     .summary-bar {
@@ -179,13 +145,7 @@
       justify-content: space-between;
       gap: 12px;
     }
-
-    .stat {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-    }
-
+    .stat { display: flex; align-items: baseline; gap: 6px; }
     .stat span { font-size: 0.76rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
     .stat strong { font-size: 1.1rem; font-weight: 800; color: var(--text); }
     .stat strong.c-teal { color: var(--teal); }
@@ -198,19 +158,11 @@
       gap: 12px;
       align-items: start;
     }
-
     @media (max-width: 1120px) { .grid-board { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 740px) { .grid-board { grid-template-columns: 1fr; } }
 
     .col-gap { display: flex; flex-direction: column; gap: 12px; }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     .panel-head {
       padding: 8px 12px;
       font-size: 0.82rem;
@@ -222,7 +174,6 @@
       align-items: center;
       border-bottom: 2px solid var(--border);
     }
-
     .h-escolar { background: var(--blue-soft); color: var(--blue); border-bottom-color: var(--blue); }
     .h-mdd { background: var(--teal-soft); color: var(--teal-dark); border-bottom-color: var(--teal); }
     .h-rod { background: var(--purple-soft); color: var(--purple); border-bottom-color: var(--purple); }
@@ -231,22 +182,9 @@
     .h-aviso { background: var(--amber-soft); color: var(--amber); border-bottom-color: var(--amber); }
     .h-traf { background: #e2e8f0; color: var(--text); border-bottom-color: #475569; }
 
-    .two-cols {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      padding: 8px;
-    }
-
-    .one-col {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 8px;
-    }
-
+    .two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; }
+    .one-col { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
     .list-col { display: flex; flex-direction: column; gap: 5px; }
-
     .sub-hdr {
       background: var(--surface-alt);
       border: 1px solid var(--border-soft);
@@ -259,7 +197,6 @@
       margin-bottom: 5px;
     }
 
-    /* Card de Carro Limpo e Legível */
     .car-item {
       background: var(--surface);
       border: 1px solid var(--border-soft);
@@ -267,66 +204,20 @@
       border-radius: 6px;
       padding: 6px 8px;
       cursor: pointer;
-      transition: background 0.12s, border-color 0.12s;
     }
-
-    .car-item:hover {
-      background: var(--surface-alt);
-      border-color: var(--text);
-    }
-
+    .car-item:hover { background: var(--surface-alt); border-color: var(--text); }
     .car-item.no-driver { border-left-color: #94a3b8; }
     .car-item.retido { background: var(--red-soft); border-color: #fca5a5; border-left-color: var(--red); }
     .car-item.reserva { background: var(--amber-soft); border-color: #fcd34d; border-left-color: var(--amber); }
 
-    .car-line1 {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .car-num {
-      font-family: Consolas, "Courier New", monospace;
-      font-size: 0.86rem;
-      font-weight: 800;
-      color: var(--text);
-      white-space: nowrap;
-    }
-
-    .car-dest {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text-sub);
-      text-align: right;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .car-line2 {
-      margin-top: 3px;
-      font-size: 0.76rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
+    .car-line1 { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .car-num { font-family: Consolas, "Courier New", monospace; font-size: 0.86rem; font-weight: 800; color: var(--text); }
+    .car-dest { font-size: 0.78rem; font-weight: 700; color: var(--text-sub); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .car-line2 { margin-top: 3px; font-size: 0.76rem; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .drv-on { color: var(--green); font-weight: 700; }
     .drv-off { color: var(--muted); font-weight: 500; }
+    .tag-branco { background: #0f172a; color: #ffffff; font-size: 0.65rem; font-weight: 800; padding: 1px 5px; border-radius: 3px; }
 
-    .tag-branco {
-      background: #0f172a;
-      color: #ffffff;
-      font-size: 0.65rem;
-      font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 3px;
-      white-space: nowrap;
-    }
-
-    /* Retenção / Brancos / Tráfego */
     .ret-row {
       background: var(--red-soft);
       border: 1px solid #fca5a5;
@@ -339,7 +230,6 @@
       gap: 8px;
       cursor: pointer;
     }
-
     .ret-row strong { font-family: Consolas, monospace; color: var(--red); font-size: 0.86rem; }
     .ret-row span { flex: 1; font-size: 0.78rem; font-weight: 700; color: var(--text); }
 
@@ -364,8 +254,6 @@
       justify-content: space-between;
       font-size: 0.82rem;
     }
-
-    .traf-box strong { color: var(--text); }
     .traf-box span { color: var(--teal-dark); font-weight: 700; }
 
     /* Seções internas */
@@ -376,7 +264,6 @@
       padding: 16px;
       margin-bottom: 12px;
     }
-
     .card-box h2 {
       font-size: 1rem;
       font-weight: 800;
@@ -389,13 +276,7 @@
       gap: 8px;
     }
 
-    .sec-tabs {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
+    .sec-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 12px; }
     .sec-tab {
       background: var(--surface-alt);
       color: var(--text);
@@ -405,12 +286,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-
-    .sec-tab.active {
-      background: var(--teal);
-      color: #ffffff;
-      border-color: var(--teal-dark);
-    }
+    .sec-tab.active { background: var(--teal); color: #ffffff; border-color: var(--teal-dark); }
 
     .barrier-bar {
       background: var(--amber-soft);
@@ -427,35 +303,18 @@
       font-size: 0.84rem;
       font-weight: 600;
     }
+    .barrier-bar.unlocked { background: var(--red-soft); border-color: var(--red); }
 
-    .barrier-bar.unlocked {
-      background: var(--red-soft);
-      border-color: var(--red);
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-      align-items: end;
-    }
-
-    label {
-      display: block;
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    input, select {
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; align-items: end; }
+    label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
       width: 100%;
       background: #ffffff;
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 8px 10px;
-      font-size: 0.88rem;
+      padding: 7px 9px;
+      font-size: 0.86rem;
     }
 
     .tbl-wrap { overflow-x: auto; margin-top: 12px; }
@@ -463,34 +322,215 @@
     th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border-soft); color: var(--text); }
     th { background: var(--surface-alt); font-weight: 800; color: var(--text); }
 
-    .pill {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 4px;
-      font-size: 0.72rem;
-      font-weight: 700;
-    }
+    .pill { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; }
     .pill-ok { background: var(--green-soft); color: var(--green); border: 1px solid #86efac; }
     .pill-warn { background: var(--red-soft); color: var(--red); border: 1px solid #fca5a5; }
 
-    .kpi-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin: 12px 0;
-    }
-
-    .kpi-box {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 12px;
-    }
-
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+    .kpi-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 6px; padding: 12px; }
     .kpi-box strong { display: block; font-size: 1.45rem; color: var(--teal-dark); }
     .kpi-box span { font-size: 0.76rem; font-weight: 700; color: var(--muted); }
 
-    /* Modal */
+    /* ========================================================= */
+    /* NOVA ABA: ESCALA URBANA SÃO FRANCISCO DO CONDE (PDF)      */
+    /* ========================================================= */
+    .urb-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--teal-soft);
+      border: 1px solid var(--teal);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .urb-sheet {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .urb-sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--teal-dark);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .urb-sheet-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .urb-logo-badge {
+      background: var(--teal-dark);
+      padding: 4px 10px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .urb-sheet-title {
+      text-align: center;
+      flex: 1;
+    }
+    .urb-sheet-title h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--teal-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .urb-sheet-title p {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .urb-lines-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 1050px) {
+      .urb-lines-grid { grid-template-columns: 1fr; }
+    }
+
+    .line-card {
+      border: 1.5px solid #475569;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #ffffff;
+      break-inside: avoid;
+    }
+
+    .line-card-title {
+      background: var(--teal-dark);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 4px 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .line-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.74rem;
+    }
+    .line-tbl th, .line-tbl td {
+      border: 1px solid #94a3b8;
+      padding: 3px 4px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .line-tbl th {
+      background: #e2e8f0;
+      font-weight: 800;
+      font-size: 0.68rem;
+      color: #0f172a;
+    }
+    .line-tbl th.th-t1 { background: #dff1f2; color: var(--teal-dark); }
+    .line-tbl th.th-t2 { background: #e0e7ff; color: #1e3a8a; }
+
+    .line-tbl input, .line-tbl select {
+      padding: 2px 3px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      text-align: center;
+      height: 24px;
+    }
+
+    .horarios-strip {
+      background: #f8fafc;
+      border-top: 1px solid #94a3b8;
+      padding: 4px 8px;
+      font-size: 0.71rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .horarios-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .horarios-row strong {
+      min-width: 118px;
+      text-align: left;
+      color: var(--teal-dark);
+      font-size: 0.69rem;
+    }
+    .horarios-row input {
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      font-size: 0.72rem;
+      color: #0f172a;
+      padding: 1px 4px;
+      text-align: left;
+      height: auto;
+    }
+    .horarios-row input:focus {
+      background: #ffffff;
+      border: 1px solid var(--teal);
+    }
+
+    .urb-footer-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      break-inside: avoid;
+    }
+
+    @media (max-width: 900px) {
+      .urb-footer-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .f-box {
+      border: 1.5px solid #475569;
+      border-radius: 5px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .f-box-hdr {
+      background: #334155;
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 3px 4px;
+      text-transform: uppercase;
+    }
+    .f-box-hdr.hdr-red-f { background: #991b1b; }
+    .f-box-hdr.hdr-amber-f { background: #92400e; }
+    .f-box textarea {
+      border: none;
+      resize: vertical;
+      min-height: 76px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 5px;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+
+    /* Modais */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -501,9 +541,7 @@
       padding: 14px;
       z-index: 100;
     }
-
     .modal-backdrop.open { display: flex; }
-
     .modal-card {
       background: var(--surface);
       color: var(--text);
@@ -514,14 +552,91 @@
       width: 100%;
       padding: 18px;
     }
-
-    .modal-card h3 { font-size: 1rem; font-weight: 800; margin-bottom: 12px; color: var(--text); }
+    .modal-card h3 { font-size: 1rem; font-weight: 800; margin-bottom: 12px; }
     .field { margin-bottom: 10px; }
     .check-line { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 600; margin-top: 6px; }
     .check-line input { width: auto; }
     .modal-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
 
     .hidden { display: none !important; }
+
+    /* ========================================================= */
+    /* REGRAS DE IMPRESSÃO / EXPORTAÇÃO PDF EM 1 FOLHA A4        */
+    /* ========================================================= */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 6mm;
+      }
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      header, .summary-bar, .urb-toolbar, #sec-quadro, #sec-escala, #sec-historico, #sec-motoristas {
+        display: none !important;
+      }
+      .container {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #sec-urbana-pdf {
+        display: block !important;
+      }
+      .urb-sheet {
+        border: none !important;
+        padding: 0 !important;
+      }
+      .urb-sheet-header {
+        margin-bottom: 6px !important;
+        padding-bottom: 4px !important;
+      }
+      .urb-lines-grid {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 6px !important;
+      }
+      .line-card-title {
+        padding: 2px 6px !important;
+        font-size: 0.7rem !important;
+      }
+      .line-tbl th, .line-tbl td {
+        padding: 2px 2px !important;
+        font-size: 0.64rem !important;
+      }
+      .line-tbl input, .line-tbl select {
+        border: none !important;
+        background: transparent !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        padding: 0 !important;
+        height: auto !important;
+        font-size: 0.66rem !important;
+        color: #000000 !important;
+      }
+      .horarios-strip {
+        padding: 2px 6px !important;
+      }
+      .horarios-row strong, .horarios-row input {
+        font-size: 0.63rem !important;
+      }
+      .urb-footer-grid {
+        grid-template-columns: repeat(6, 1fr) !important;
+        gap: 5px !important;
+        margin-top: 6px !important;
+      }
+      .f-box-hdr {
+        font-size: 0.62rem !important;
+        padding: 2px !important;
+      }
+      .f-box textarea {
+        min-height: 54px !important;
+        font-size: 0.64rem !important;
+        padding: 3px !important;
+        resize: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -547,7 +662,8 @@
 
   <nav class="nav-group">
     <button class="nav-btn active" id="tab-quadro" onclick="setModo('quadro')">Quadro da Frota</button>
-    <button class="nav-btn" id="tab-escala" onclick="setModo('escala')">Escala &amp; Barreiras</button>
+    <button class="nav-btn" id="tab-urbana-pdf" onclick="setModo('urbana-pdf')">Escala Urbana (PDF)</button>
+    <button class="nav-btn" id="tab-escala" onclick="setModo('escala')">Escala Geral</button>
     <button class="nav-btn" id="tab-historico" onclick="setModo('historico')">Histórico de Dias</button>
     <button class="nav-btn" id="tab-motoristas" onclick="setModo('motoristas')">Motoristas</button>
   </nav>
@@ -574,7 +690,9 @@
     <div class="stat"><span>Retenção</span><strong class="c-red" id="sRet">0</strong></div>
   </div>
 
-  <!-- MODO 1: QUADRO DA FROTA -->
+  <!-- ========================================================= -->
+  <!-- MODO 1: QUADRO DA FROTA                                   -->
+  <!-- ========================================================= -->
   <section id="sec-quadro">
     <div class="grid-board">
       <div class="col-gap">
@@ -652,7 +770,82 @@
     </div>
   </section>
 
-  <!-- MODO 2: ESCALA COM BARREIRAS -->
+  <!-- ========================================================= -->
+  <!-- MODO 2: ESCALA URBANA SÃO FRANCISCO DO CONDE (PDF)        -->
+  <!-- ========================================================= -->
+  <section id="sec-urbana-pdf" class="hidden">
+    <div class="urb-toolbar">
+      <div>
+        <strong style="color:var(--teal-dark); font-size:0.92rem;">Escala Diária Urbano — São Francisco do Conde</strong>
+        <div style="font-size:0.78rem; color:var(--text-sub);">Preencha os motoristas dos Turnos 1 e 2, sincronize com o sistema e gere o PDF limpo em 1 folha A4.</div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <button class="btn btn-light" onclick="copiarDiaAnteriorUrbana()">Copiar Dia Anterior</button>
+        <button class="btn btn-primary" onclick="sincronizarUrbanaComPainel()">Sincronizar com Escala &amp; Quadro</button>
+        <button class="btn btn-light" onclick="copiarWhatsAppUrbana()">Texto WhatsApp</button>
+        <button class="btn btn-teal" onclick="imprimirPdfUrbana()">Gerar PDF / Imprimir (A4)</button>
+      </div>
+    </div>
+
+    <div class="urb-sheet" id="urbPrintableArea">
+      <div class="urb-sheet-header">
+        <div class="urb-sheet-brand">
+          <div class="urb-logo-badge">
+            <svg viewBox="0 0 245 48" style="height:24px; width:auto;" xmlns="http://www.w3.org/2000/svg">
+              <g transform="translate(24, 24)">
+                <path d="M 0 -19 A 19 19 0 1 1 -15.4 11.1" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
+                <path d="M -17.5 5.5 A 19 19 0 0 1 -7.5 -17.5" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
+                <polygon points="1,-12 10,8 1,4 -8,8" fill="#ffffff"/>
+              </g>
+              <text x="52" y="32" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-style="italic" font-size="25" letter-spacing="1.2">ATLÂNTICO</text>
+            </svg>
+          </div>
+        </div>
+        <div class="urb-sheet-title">
+          <h3>Escala Atlântico Urbano — São Francisco do Conde</h3>
+          <p id="urbHeaderDateLabel">Data: --/--/----</p>
+        </div>
+        <div style="font-size:0.74rem; font-weight:700; color:var(--muted); text-align:right;">
+          Operação Urbana<br/>SFC / BA
+        </div>
+      </div>
+
+      <!-- Grade das 8 Linhas Urbanas -->
+      <div class="urb-lines-grid" id="urbLinesContainer"></div>
+
+      <!-- Rodapé: Ferista, Folguista, Horário Reserva, Folga, Carros Reserva, Carros Retido -->
+      <div class="urb-footer-grid">
+        <div class="f-box">
+          <div class="f-box-hdr">Ferista</div>
+          <textarea id="ufFerista" oninput="salvarUrbanaAtual()" placeholder="Nomes..."></textarea>
+        </div>
+        <div class="f-box">
+          <div class="f-box-hdr">Folguista</div>
+          <textarea id="ufFolguista" oninput="salvarUrbanaAtual()" placeholder="Nomes..."></textarea>
+        </div>
+        <div class="f-box">
+          <div class="f-box-hdr">Horário Reserva</div>
+          <textarea id="ufHorarioReserva" oninput="salvarUrbanaAtual()" placeholder="Ex: P.HENRIQUE..."></textarea>
+        </div>
+        <div class="f-box">
+          <div class="f-box-hdr">Folga</div>
+          <textarea id="ufFolga" oninput="salvarUrbanaAtual()" placeholder="Ex: EDENILSON..."></textarea>
+        </div>
+        <div class="f-box">
+          <div class="f-box-hdr hdr-amber-f">Carros Reserva</div>
+          <textarea id="ufCarrosReserva" oninput="salvarUrbanaAtual()" placeholder="Prefixos..."></textarea>
+        </div>
+        <div class="f-box">
+          <div class="f-box-hdr hdr-red-f">Carros Retidos</div>
+          <textarea id="ufCarrosRetidos" oninput="salvarUrbanaAtual()" placeholder="Prefixos..."></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- MODO 3: ESCALA GERAL COM BARREIRAS                        -->
+  <!-- ========================================================= -->
   <section id="sec-escala" class="hidden">
     <div class="card-box">
       <h2>
@@ -687,9 +880,8 @@
         <div>
           <label>Turno *</label>
           <select id="fTurno" required>
-            <option value="Manhã">Manhã</option>
-            <option value="Tarde">Tarde</option>
-            <option value="Noite">Noite</option>
+            <option value="Turno 1">Turno 1 (Manhã)</option>
+            <option value="Turno 2">Turno 2 (Tarde/Noite)</option>
             <option value="Integral">Integral</option>
           </select>
         </div>
@@ -721,7 +913,9 @@
     </div>
   </section>
 
-  <!-- MODO 3: HISTÓRICO DE DIAS -->
+  <!-- ========================================================= -->
+  <!-- MODO 4: HISTÓRICO DE DIAS                                 -->
+  <!-- ========================================================= -->
   <section id="sec-historico" class="hidden">
     <div class="card-box">
       <h2>Histórico e Dias Escalados por Motorista</h2>
@@ -764,7 +958,9 @@
     </div>
   </section>
 
-  <!-- MODO 4: CADASTRO DE MOTORISTAS -->
+  <!-- ========================================================= -->
+  <!-- MODO 5: CADASTRO DE MOTORISTAS                            -->
+  <!-- ========================================================= -->
   <section id="sec-motoristas" class="hidden">
     <div class="card-box">
       <h2 id="hFormMot">Cadastrar Motorista</h2>
@@ -830,10 +1026,7 @@
   <div class="modal-card">
     <h3 id="mcTitle">Veículo</h3>
     <input type="hidden" id="mcId" />
-    <div class="field">
-      <label>Prefixo *</label>
-      <input type="text" id="mcPrefixo" />
-    </div>
+    <div class="field"><label>Prefixo *</label><input type="text" id="mcPrefixo" /></div>
     <div class="field">
       <label>Setor *</label>
       <select id="mcSetor">
@@ -844,20 +1037,13 @@
         <option value="URBANO">URBANO</option>
       </select>
     </div>
-    <div class="field">
-      <label>Região / Linha / Referência *</label>
-      <input type="text" id="mcDetalhe" />
-    </div>
-    <div class="field">
-      <label>Motorista na Data Selecionada</label>
-      <select id="mcMot"></select>
-    </div>
+    <div class="field"><label>Região / Linha / Referência *</label><input type="text" id="mcDetalhe" /></div>
+    <div class="field"><label>Motorista na Data Selecionada</label><select id="mcMot"></select></div>
     <div class="field">
       <label>Turno</label>
       <select id="mcTurno">
-        <option value="Manhã">Manhã</option>
-        <option value="Tarde">Tarde</option>
-        <option value="Noite">Noite</option>
+        <option value="Turno 1">Turno 1</option>
+        <option value="Turno 2">Turno 2</option>
         <option value="Integral">Integral</option>
       </select>
     </div>
@@ -869,10 +1055,7 @@
         <option value="RESERVA">RESERVA</option>
       </select>
     </div>
-    <label class="check-line">
-      <input type="checkbox" id="mcBranco" />
-      <span>Carro branco sem plotagem</span>
-    </label>
+    <label class="check-line"><input type="checkbox" id="mcBranco" /><span>Carro branco sem plotagem</span></label>
     <div class="modal-foot">
       <button class="btn btn-danger hidden" id="btnDelCar" onclick="delCar()">Excluir</button>
       <div style="display:flex; gap:6px; margin-left:auto;">
@@ -888,14 +1071,8 @@
   <div class="modal-card">
     <h3>Retenção</h3>
     <input type="hidden" id="mrId" />
-    <div class="field">
-      <label>Prefixo *</label>
-      <input type="text" id="mrPrefixo" />
-    </div>
-    <div class="field">
-      <label>Motivo *</label>
-      <input type="text" id="mrMotivo" />
-    </div>
+    <div class="field"><label>Prefixo *</label><input type="text" id="mrPrefixo" /></div>
+    <div class="field"><label>Motivo *</label><input type="text" id="mrMotivo" /></div>
     <div class="modal-foot">
       <button class="btn btn-danger hidden" id="btnDelRet" onclick="delRet()">Remover</button>
       <div style="display:flex; gap:6px; margin-left:auto;">
@@ -910,10 +1087,7 @@
 <div class="modal-backdrop" id="modalPwd">
   <div class="modal-card">
     <h3>Senha para Exceção de Setor</h3>
-    <div class="field">
-      <label>Senha (padrão: 1234)</label>
-      <input type="password" id="pwdInput" />
-    </div>
+    <div class="field"><label>Senha (padrão: 1234)</label><input type="password" id="pwdInput" /></div>
     <div class="modal-foot">
       <div style="display:flex; gap:6px; margin-left:auto;">
         <button class="btn btn-light" onclick="closeModal('modalPwd')">Cancelar</button>
@@ -924,9 +1098,173 @@
 </div>
 
 <script>
-  const LOGO_IMG_URL = ""; // Opcional: coloque "logo.png" se quiser usar imagem local
+  const LOGO_IMG_URL = "";
   const SENHA_EXCECAO = "1234";
-  const STORE_KEY = "atlantico_frota_escala_clean_v1";
+  const STORE_KEY = "atlantico_frota_escala_urbana_v3";
+
+  // Modelo das 8 linhas urbanas extraídas do PDF "Escala 01.12.2026.pdf"
+  const URBANA_TEMPLATE_LINHAS = [
+    {
+      id: "l1",
+      titulo: "SANTA ELISA/CAMPINAS - ROSEIRA",
+      pos: "1",
+      carroProg: "8824148",
+      carroReal: "",
+      saidaGaragem: "6:00",
+      horarioTerminal: "6:20",
+      trocaTurno: "13:30",
+      mot1: "SANDRO",
+      matr1: "",
+      carroProg2: "8824148",
+      horario2: "13:30 - 19:00",
+      mot2: "P.HENRIQUE",
+      matr2: "",
+      labelIda: "SAÍDA DE S. ELISA:",
+      horariosIda: "6:20  |  9:00  |  13:00  |  15:30  |  18:00",
+      labelVolta: "SAÍDA ROSEIRA:",
+      horariosVolta: "7:30  |  11:00  |  14:00  |  17:00"
+    },
+    {
+      id: "l2",
+      titulo: "CURUPEBA/SOCORRO - SEDE",
+      pos: "1",
+      carroProg: "8824156",
+      carroReal: "",
+      saidaGaragem: "6:00",
+      horarioTerminal: "6:10",
+      trocaTurno: "13:00",
+      mot1: "ROQUE",
+      matr1: "",
+      carroProg2: "8824156",
+      horario2: "13:00 - 19:00",
+      mot2: "MARCOS",
+      matr2: "",
+      labelIda: "SAÍDA CURUPEBA:",
+      horariosIda: "6:10  |  9:00  |  13:00  |  15:40",
+      labelVolta: "SAÍDA SEDE:",
+      horariosVolta: "7:30  |  11:40  |  14:10  |  17:00"
+    },
+    {
+      id: "l3",
+      titulo: "SANTO ESTEVÃO - SEDE",
+      pos: "1",
+      carroProg: "8824147",
+      carroReal: "",
+      saidaGaragem: "6:00",
+      horarioTerminal: "6:10",
+      trocaTurno: "",
+      mot1: "RAILTON",
+      matr1: "",
+      carroProg2: "8824147",
+      horario2: "19:00",
+      mot2: "CARLOS",
+      matr2: "",
+      labelIda: "SAÍDA S. ESTEVÃO:",
+      horariosIda: "6:10  |  10:00  |  15:00",
+      labelVolta: "SAÍDA SEDE:",
+      horariosVolta: "7:50  |  12:30  |  17:30"
+    },
+    {
+      id: "l4",
+      titulo: "SEDE - FERROLHO",
+      pos: "2",
+      carroProg: "8824155",
+      carroReal: "",
+      saidaGaragem: "6:00",
+      horarioTerminal: "6:20",
+      trocaTurno: "",
+      mot1: "A.CESAR",
+      matr1: "",
+      carroProg2: "8824155",
+      horario2: "19:00",
+      mot2: "RODRIGO",
+      matr2: "",
+      labelIda: "SAÍDA SEDE:",
+      horariosIda: "6:20  |  10:00  |  15:00",
+      labelVolta: "SAÍDA FERROLHO:",
+      horariosVolta: "7:50  |  12:30  |  17:30"
+    },
+    {
+      id: "l5",
+      titulo: "FERROLHO - SEDE",
+      pos: "1",
+      carroProg: "8824151",
+      carroReal: "",
+      saidaGaragem: "6:00",
+      horarioTerminal: "6:20",
+      trocaTurno: "12:30",
+      mot1: "GILMAR",
+      matr1: "",
+      carroProg2: "8824151",
+      horario2: "12:30 - 19:00",
+      mot2: "IVAN",
+      matr2: "",
+      labelIda: "SAÍDA FERROLHO:",
+      horariosIda: "6:20  |  10:00  |  15:00",
+      labelVolta: "SAÍDA SEDE:",
+      horariosVolta: "7:50  |  12:30  |  17:30"
+    },
+    {
+      id: "l6",
+      titulo: "SEDE - SANTO ESTEVÃO",
+      pos: "2",
+      carroProg: "8824153",
+      carroReal: "",
+      saidaGaragem: "6:00",
+      horarioTerminal: "6:10",
+      trocaTurno: "12:40",
+      mot1: "ANDERSON",
+      matr1: "",
+      carroProg2: "8824153",
+      horario2: "12:40 - 19:00",
+      mot2: "MAURICIO",
+      matr2: "",
+      labelIda: "SAÍDA SEDE:",
+      horariosIda: "6:10  |  10:00  |  15:00",
+      labelVolta: "SAÍDA S. ESTEVÃO:",
+      horariosVolta: "7:50  |  12:30  |  17:30"
+    },
+    {
+      id: "l7",
+      titulo: "SEDE - COROADO",
+      pos: "1",
+      carroProg: "8824150",
+      carroReal: "",
+      saidaGaragem: "6:00",
+      horarioTerminal: "6:20",
+      trocaTurno: "12:40",
+      mot1: "REGIVALDO",
+      matr1: "",
+      carroProg2: "8824150",
+      horario2: "12:40 - 19:00",
+      mot2: "JULIVAL",
+      matr2: "",
+      labelIda: "SAÍDA SEDE:",
+      horariosIda: "6:20  |  9:30  |  14:00  |  17:00",
+      labelVolta: "SAÍDA COROADO:",
+      horariosVolta: "8:00  |  12:00  |  15:30  |  18:00"
+    },
+    {
+      id: "l8",
+      titulo: "JABEQUARA - SEDE",
+      pos: "1",
+      carroProg: "8824149",
+      carroReal: "",
+      saidaGaragem: "6:15",
+      horarioTerminal: "6:30",
+      trocaTurno: "12:40",
+      mot1: "AGILDO",
+      matr1: "",
+      carroProg2: "8824149",
+      horario2: "12:40 - 19:00",
+      mot2: "SILAS",
+      matr2: "",
+      labelIda: "SAÍDA JABEQUARA:",
+      horariosIda: "6:30  |  9:00  |  12:30  |  16:30",
+      labelVolta: "SAÍDA DA SEDE:",
+      horariosVolta: "7:30  |  10:30  |  15:00  |  17:20"
+    }
+  ];
 
   const INITIAL_DATA = {
     carros: [
@@ -1017,28 +1355,40 @@
       { nome: "FLÁVIA", horario: "13:00h - 20:20h" }
     ],
     motoristas: [
-      { id: "m1", nome: "Adalmir", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
-      { id: "m2", nome: "Alexandre", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
-      { id: "m3", nome: "Larissa", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
-      { id: "m4", nome: "Deyvison", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
-      { id: "m5", nome: "Deilson", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
-      { id: "m6", nome: "Leandro", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
-      { id: "m7", nome: "Marlon", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
-      { id: "m8", nome: "Samuel", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
-      { id: "m9", nome: "Ademar", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
-      { id: "m10", nome: "Moacir", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
-      { id: "m11", nome: "Geovando", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
-      { id: "m12", nome: "Edvaldo", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
-      { id: "m13", nome: "Luís", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
-      { id: "m14", nome: "Ricardo", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
-      { id: "m15", nome: "Henrique", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
-      { id: "m16", nome: "Décio", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
-      { id: "m17", nome: "Ivanildo", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
-      { id: "m18", nome: "Mário", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
-      { id: "m19", nome: "Pedro", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
-      { id: "m20", nome: "Fraga", matricula: "", telefone: "", setor: "Linha", status: "Ativo" }
+      // Urbano SFC (21 motoristas)
+      { id: "u_m1", nome: "AGILDO", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "u_m2", nome: "ANDERSON", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "u_m3", nome: "A.CARLOS", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "u_m4", nome: "A.CESAR", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "u_m5", nome: "CARLOS", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "u_m6", nome: "EDENILSON", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "u_m7", nome: "EVERARDO", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "u_m8", nome: "GILMAR", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "u_m9", nome: "IVAN", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "u_m10", nome: "JULIVAL", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "u_m11", nome: "MARCOS", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "u_m12", nome: "MAURICIO", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "u_m13", nome: "MIQUEIAS", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "u_m14", nome: "P.HENRIQUE", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "u_m15", nome: "RAILTON", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "u_m16", nome: "REGIVALDO", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "u_m17", nome: "RODRIGO", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "u_m18", nome: "ROQUE", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "u_m19", nome: "SANDRO", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "u_m20", nome: "SERGIO", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      { id: "u_m21", nome: "SILAS", matricula: "", telefone: "", setor: "Linha", status: "Ativo" },
+      // Escolar
+      { id: "e_m1", nome: "ADALMIR", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "e_m2", nome: "ALEXANDRE", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "e_m3", nome: "LARISSA", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "e_m4", nome: "DEYVISON", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "e_m5", nome: "DEILSON", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "e_m6", nome: "LEANDRO", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "e_m7", nome: "MARLON", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" },
+      { id: "e_m8", nome: "SAMUEL", matricula: "", telefone: "", setor: "Escolar", status: "Ativo" }
     ],
-    escalas: []
+    escalas: [],
+    urbanaPorData: {}
   };
 
   let db = loadData();
@@ -1050,7 +1400,10 @@
       const raw = localStorage.getItem(STORE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed.carros && parsed.motoristas && parsed.escalas) return parsed;
+        if (parsed.carros && parsed.motoristas && parsed.escalas) {
+          if (!parsed.urbanaPorData) parsed.urbanaPorData = {};
+          return parsed;
+        }
       }
     } catch {}
     return JSON.parse(JSON.stringify(INITIAL_DATA));
@@ -1075,11 +1428,12 @@
   });
 
   function setModo(modo) {
-    ["quadro", "escala", "historico", "motoristas"].forEach(m => {
+    ["quadro", "urbana-pdf", "escala", "historico", "motoristas"].forEach(m => {
       document.getElementById("sec-" + m).classList.toggle("hidden", m !== modo);
       document.getElementById("tab-" + m).classList.toggle("active", m === modo);
     });
     if (modo === "historico") renderHistorico();
+    if (modo === "urbana-pdf") renderUrbanaPdf();
   }
 
   function activeDate() {
@@ -1096,8 +1450,8 @@
     renderAll();
   }
 
-  function getCarEscala(car, dt) {
-    return db.escalas.find(e => e.data === dt && (e.carroId === car.id || e.prefixo === car.prefixo));
+  function getCarEscalas(car, dt) {
+    return db.escalas.filter(e => e.data === dt && (e.carroId === car.id || e.prefixo === car.prefixo));
   }
 
   function resetPadrao() {
@@ -1112,19 +1466,23 @@
 
     const match = (c) => {
       if (!q) return true;
-      const esc = getCarEscala(c, dt);
-      const mot = esc ? esc.motoristaNome.toLowerCase() : "";
-      return c.prefixo.toLowerCase().includes(q) || c.detalhe.toLowerCase().includes(q) || mot.includes(q);
+      const escs = getCarEscalas(c, dt);
+      const mots = escs.map(x => x.motoristaNome.toLowerCase()).join(" ");
+      return c.prefixo.toLowerCase().includes(q) || c.detalhe.toLowerCase().includes(q) || mots.includes(q);
     };
 
     const carCard = (c) => {
-      const esc = getCarEscala(c, dt);
+      const escs = getCarEscalas(c, dt);
       const cls = [
         "car-item",
-        esc ? "" : "no-driver",
+        escs.length ? "" : "no-driver",
         c.status === "RETIDO" ? "retido" : "",
         c.status === "RESERVA" ? "reserva" : ""
       ].filter(Boolean).join(" ");
+
+      const drvText = escs.length
+        ? escs.map(e => `${e.motoristaNome} (${e.turno})`).join(" / ")
+        : "";
 
       return `
         <div class="${cls}" onclick="openCarModal('${c.id}')">
@@ -1133,8 +1491,8 @@
             <span class="car-dest">${c.detalhe}</span>
           </div>
           <div class="car-line2">
-            ${esc
-              ? `<span class="drv-on">${esc.motoristaNome} (${esc.turno})</span>`
+            ${escs.length
+              ? `<span class="drv-on">${drvText}</span>`
               : `<span class="drv-off">Sem motorista</span>`}
             ${c.branco ? `<span class="tag-branco">BRANCO</span>` : ""}
           </div>
@@ -1199,6 +1557,7 @@
     document.getElementById("sRodUrb").textContent = db.carros.filter(c => c.setor === "RODOVIARIO" || c.setor === "URBANO").length;
     document.getElementById("sRet").textContent = db.retencao.length;
 
+    renderUrbanaPdf();
     renderEscalaForm();
     renderEscalasTable();
     renderMotoristas();
@@ -1206,13 +1565,218 @@
     renderHistorico();
   }
 
+  // =========================================================
+  // ESCALA URBANA (PDF A4) — LÓGICA E RENDERIZAÇÃO
+  // =========================================================
+  function getUrbanaState(dt) {
+    if (!db.urbanaPorData[dt]) {
+      db.urbanaPorData[dt] = {
+        linhas: JSON.parse(JSON.stringify(URBANA_TEMPLATE_LINHAS)),
+        ferista: "",
+        folguista: "",
+        horarioReserva: "P.HENRIQUE\nRODRIGO\nA.CESAR",
+        folga: "EDENILSON\nA.CARLOS\nEVERARDO",
+        carrosReserva: "REGIVALDO",
+        carrosRetidos: ""
+      };
+    }
+    return db.urbanaPorData[dt];
+  }
+
+  function renderUrbanaPdf() {
+    const dt = activeDate();
+    const st = getUrbanaState(dt);
+    document.getElementById("urbHeaderDateLabel").textContent = `Data: ${fmtDate(dt)} (${diaSemanaPT(dt)})`;
+
+    const motOptions = db.motoristas
+      .filter(m => m.status === "Ativo")
+      .sort((a, b) => a.nome.localeCompare(b.nome))
+      .map(m => m.nome.toUpperCase());
+
+    const buildMotSelect = (idx, field, val) => {
+      const hasVal = val && !motOptions.includes(val.toUpperCase());
+      const list = hasVal ? [val.toUpperCase(), ...motOptions] : motOptions;
+      return `
+        <select onchange="updateUrbLine(${idx}, '${field}', this.value)">
+          <option value="">--</option>
+          ${list.map(n => `<option value="${n}" ${n === (val || "").toUpperCase() ? "selected" : ""}>${n}</option>`).join("")}
+        </select>
+      `;
+    };
+
+    const container = document.getElementById("urbLinesContainer");
+    container.innerHTML = st.linhas.map((ln, idx) => `
+      <div class="line-card">
+        <div class="line-card-title">
+          <span>${ln.titulo}</span>
+          <span>Pos. ${ln.pos}</span>
+        </div>
+        <table class="line-tbl">
+          <thead>
+            <tr>
+              <th colspan="6" class="th-t1">TURNO 1</th>
+              <th colspan="4" class="th-t2">TURNO 2</th>
+            </tr>
+            <tr>
+              <th>Carro Prog.</th>
+              <th>Carro Real</th>
+              <th>Saída Gar.</th>
+              <th>Hor. Term.</th>
+              <th>Troca Turno</th>
+              <th>Motorista</th>
+              <th>Carro Prog.</th>
+              <th>Horário</th>
+              <th>Motorista</th>
+              <th>Matr.</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input value="${ln.carroProg || ""}" onchange="updateUrbLine(${idx}, 'carroProg', this.value)" /></td>
+              <td><input value="${ln.carroReal || ""}" placeholder="-" onchange="updateUrbLine(${idx}, 'carroReal', this.value)" /></td>
+              <td><input value="${ln.saidaGaragem || ""}" onchange="updateUrbLine(${idx}, 'saidaGaragem', this.value)" /></td>
+              <td><input value="${ln.horarioTerminal || ""}" onchange="updateUrbLine(${idx}, 'horarioTerminal', this.value)" /></td>
+              <td><input value="${ln.trocaTurno || ""}" onchange="updateUrbLine(${idx}, 'trocaTurno', this.value)" /></td>
+              <td style="min-width:92px;">${buildMotSelect(idx, "mot1", ln.mot1)}</td>
+              <td><input value="${ln.carroProg2 || ""}" onchange="updateUrbLine(${idx}, 'carroProg2', this.value)" /></td>
+              <td><input value="${ln.horario2 || ""}" onchange="updateUrbLine(${idx}, 'horario2', this.value)" /></td>
+              <td style="min-width:92px;">${buildMotSelect(idx, "mot2", ln.mot2)}</td>
+              <td style="width:42px;"><input value="${ln.matr2 || ""}" onchange="updateUrbLine(${idx}, 'matr2', this.value)" /></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="horarios-strip">
+          <div class="horarios-row">
+            <strong>${ln.labelIda}</strong>
+            <input value="${ln.horariosIda || ""}" onchange="updateUrbLine(${idx}, 'horariosIda', this.value)" />
+          </div>
+          <div class="horarios-row">
+            <strong>${ln.labelVolta}</strong>
+            <input value="${ln.horariosVolta || ""}" onchange="updateUrbLine(${idx}, 'horariosVolta', this.value)" />
+          </div>
+        </div>
+      </div>
+    `).join("");
+
+    document.getElementById("ufFerista").value = st.ferista || "";
+    document.getElementById("ufFolguista").value = st.folguista || "";
+    document.getElementById("ufHorarioReserva").value = st.horarioReserva || "";
+    document.getElementById("ufFolga").value = st.folga || "";
+    document.getElementById("ufCarrosReserva").value = st.carrosReserva || "";
+    document.getElementById("ufCarrosRetidos").value = st.carrosRetidos || "";
+  }
+
+  function updateUrbLine(idx, field, val) {
+    const dt = activeDate();
+    const st = getUrbanaState(dt);
+    st.linhas[idx][field] = val.trim().toUpperCase();
+    localStorage.setItem(STORE_KEY, JSON.stringify(db));
+  }
+
+  function salvarUrbanaAtual() {
+    const dt = activeDate();
+    const st = getUrbanaState(dt);
+    st.ferista = document.getElementById("ufFerista").value.toUpperCase();
+    st.folguista = document.getElementById("ufFolguista").value.toUpperCase();
+    st.horarioReserva = document.getElementById("ufHorarioReserva").value.toUpperCase();
+    st.folga = document.getElementById("ufFolga").value.toUpperCase();
+    st.carrosReserva = document.getElementById("ufCarrosReserva").value.toUpperCase();
+    st.carrosRetidos = document.getElementById("ufCarrosRetidos").value.toUpperCase();
+    localStorage.setItem(STORE_KEY, JSON.stringify(db));
+  }
+
+  function copiarDiaAnteriorUrbana() {
+    const dt = activeDate();
+    const dObj = new Date(dt + "T12:00:00");
+    dObj.setDate(dObj.getDate() - 1);
+    const ontem = dObj.toISOString().slice(0, 10);
+    if (!db.urbanaPorData[ontem]) {
+      return alert(`Não há escala urbana salva no dia anterior (${fmtDate(ontem)}).`);
+    }
+    db.urbanaPorData[dt] = JSON.parse(JSON.stringify(db.urbanaPorData[ontem]));
+    saveData();
+    alert(`Escala de ${fmtDate(ontem)} copiada para ${fmtDate(dt)}!`);
+  }
+
+  function sincronizarUrbanaComPainel() {
+    const dt = activeDate();
+    const st = getUrbanaState(dt);
+    let criados = 0;
+
+    st.linhas.forEach(ln => {
+      const prefixoAtivo = (ln.carroReal || ln.carroProg || "").trim();
+      const carObj = db.carros.find(c => c.prefixo === prefixoAtivo);
+
+      [
+        { nome: ln.mot1, turno: "Turno 1" },
+        { nome: ln.mot2, turno: "Turno 2" }
+      ].forEach(item => {
+        if (!item.nome) return;
+        let mot = db.motoristas.find(m => m.nome.toUpperCase() === item.nome.toUpperCase());
+        if (!mot) {
+          mot = { id: "m_" + Date.now() + "_" + Math.floor(Math.random() * 999), nome: item.nome.toUpperCase(), matricula: "", telefone: "", setor: "Linha", status: "Ativo" };
+          db.motoristas.push(mot);
+        }
+
+        // Remove duplicidade do mesmo motorista no mesmo turno e data
+        db.escalas = db.escalas.filter(e => !(e.data === dt && e.motoristaId === mot.id && e.turno === item.turno));
+
+        db.escalas.push({
+          id: "esc_" + Date.now() + "_" + Math.floor(Math.random() * 9999),
+          data: dt,
+          setorEscala: "Linha",
+          motoristaId: mot.id,
+          motoristaNome: mot.nome,
+          setorOrigem: mot.setor,
+          carroId: carObj ? carObj.id : "",
+          prefixo: prefixoAtivo,
+          turno: item.turno,
+          rota: ln.titulo,
+          excecao: mot.setor !== "Linha"
+        });
+        criados++;
+      });
+    });
+
+    saveData();
+    alert(`Sincronizado! ${criados} turnos lançados na escala de ${fmtDate(dt)} e vinculados aos carros do Quadro Urbano.`);
+  }
+
+  function copiarWhatsAppUrbana() {
+    const dt = activeDate();
+    const st = getUrbanaState(dt);
+    let txt = `*ESCALA ATLÂNTICO URBANO - SFC (${fmtDate(dt)})*\n\n`;
+    st.linhas.forEach(ln => {
+      const carro = ln.carroReal ? `${ln.carroReal} (Prog: ${ln.carroProg})` : ln.carroProg;
+      txt += `*${ln.titulo}* | Carro: ${carro}\n`;
+      txt += `• T1 (${ln.saidaGaragem} - ${ln.trocaTurno || "13:00"}): *${ln.mot1 || "-"}*\n`;
+      txt += `• T2 (${ln.horario2}): *${ln.mot2 || "-"}*\n\n`;
+    });
+    if (st.horarioReserva.trim()) txt += `*HORÁRIO RESERVA:* ${st.horarioReserva.replace(/\n/g, ", ")}\n`;
+    if (st.folga.trim()) txt += `*FOLGA:* ${st.folga.replace(/\n/g, ", ")}\n`;
+    if (st.ferista.trim()) txt += `*FERISTA:* ${st.ferista.replace(/\n/g, ", ")}\n`;
+    if (st.folguista.trim()) txt += `*FOLGUISTA:* ${st.folguista.replace(/\n/g, ", ")}\n`;
+    if (st.carrosReserva.trim()) txt += `*CARROS RESERVA:* ${st.carrosReserva.replace(/\n/g, ", ")}\n`;
+    if (st.carrosRetidos.trim()) txt += `*CARROS RETIDOS:* ${st.carrosRetidos.replace(/\n/g, ", ")}\n`;
+
+    navigator.clipboard.writeText(txt.trim()).then(() => alert("Escala Urbana copiada para o WhatsApp!"));
+  }
+
+  function imprimirPdfUrbana() {
+    salvarUrbanaAtual();
+    window.print();
+  }
+
+  // =========================================================
+  // MODAIS E DEMAIS FUNÇÕES DO PAINEL
+  // =========================================================
   function openCarModal(id = "") {
     const dt = activeDate();
     document.getElementById("mcId").value = "";
     document.getElementById("mcPrefixo").value = "";
     document.getElementById("mcSetor").value = "URBANO";
     document.getElementById("mcDetalhe").value = "";
-    document.getElementById("mcTurno").value = "Manhã";
+    document.getElementById("mcTurno").value = "Turno 1";
     document.getElementById("mcStatus").value = "OPERANDO";
     document.getElementById("mcBranco").checked = false;
     document.getElementById("btnDelCar").classList.add("hidden");
@@ -1233,10 +1797,10 @@
       document.getElementById("mcStatus").value = c.status;
       document.getElementById("mcBranco").checked = !!c.branco;
       document.getElementById("btnDelCar").classList.remove("hidden");
-      const esc = getCarEscala(c, dt);
-      if (esc) {
-        sel.value = esc.motoristaId;
-        document.getElementById("mcTurno").value = esc.turno || "Manhã";
+      const escs = getCarEscalas(c, dt);
+      if (escs.length) {
+        sel.value = escs[0].motoristaId;
+        document.getElementById("mcTurno").value = escs[0].turno || "Turno 1";
       }
     } else {
       document.getElementById("mcTitle").textContent = "Novo Veículo";
@@ -1265,12 +1829,12 @@
       db.carros.push({ id: carId, setor, prefixo, detalhe, status, branco });
     }
 
-    db.escalas = db.escalas.filter(e => !(e.data === dt && (e.carroId === carId || e.prefixo === prefixo)));
+    db.escalas = db.escalas.filter(e => !(e.data === dt && (e.carroId === carId || e.prefixo === prefixo) && e.turno === turno));
 
     if (motId) {
       const mot = db.motoristas.find(m => m.id === motId);
       if (mot) {
-        db.escalas = db.escalas.filter(e => !(e.data === dt && e.motoristaId === mot.id));
+        db.escalas = db.escalas.filter(e => !(e.data === dt && e.motoristaId === mot.id && e.turno === turno));
         const secMap = setor === "ESCOLAR" ? "Escolar" : "Linha";
         db.escalas.push({
           id: "esc_" + Date.now() + "_" + Math.floor(Math.random() * 999),
@@ -1344,16 +1908,14 @@
       btn.className = "btn btn-warn";
     }
 
-    const busy = new Set(db.escalas.filter(e => e.data === dt).map(e => e.motoristaId));
     let list = db.motoristas.filter(m => m.status === "Ativo");
     if (!excLiberada) list = list.filter(m => m.setor === setorEsc);
     list.sort((a, b) => a.nome.localeCompare(b.nome));
 
     document.getElementById("fMot").innerHTML = `<option value="">-- Selecione --</option>` +
       list.map(m => {
-        const dup = busy.has(m.id);
         const tag = m.setor !== setorEsc ? ` [${m.setor} - Exceção]` : "";
-        return `<option value="${m.id}" ${dup ? "disabled" : ""}>${m.nome}${tag}${dup ? " (Já escalado)" : ""}</option>`;
+        return `<option value="${m.id}">${m.nome}${tag}</option>`;
       }).join("");
 
     document.getElementById("fCarro").innerHTML = `<option value="">-- Sem carro --</option>` +
@@ -1370,8 +1932,8 @@
 
     const mot = db.motoristas.find(m => m.id === motId);
     if (!mot || mot.status !== "Ativo") return alert("Motorista inválido.");
-    if (db.escalas.some(x => x.data === dt && x.motoristaId === mot.id)) {
-      return alert(`${mot.nome} já está escalado em ${fmtDate(dt)}.`);
+    if (db.escalas.some(x => x.data === dt && x.motoristaId === mot.id && x.turno === turno)) {
+      return alert(`${mot.nome} já está escalado no ${turno} em ${fmtDate(dt)}.`);
     }
     if (mot.setor !== setorEsc && !excLiberada) {
       return alert(`Bloqueio: ${mot.nome} pertence ao setor ${mot.setor}.`);
@@ -1479,7 +2041,7 @@
     const id = document.getElementById("mId").value;
     const obj = {
       id: id || ("m_" + Date.now()),
-      nome: document.getElementById("mNome").value.trim(),
+      nome: document.getElementById("mNome").value.trim().toUpperCase(),
       matricula: document.getElementById("mMat").value.trim(),
       telefone: document.getElementById("mTel").value.trim(),
       setor: document.getElementById("mSetor").value,
@@ -1599,8 +2161,9 @@
       if (items.length) {
         txt += `*${setor}*\n`;
         items.forEach(c => {
-          const esc = getCarEscala(c, dt);
-          txt += `• ${c.prefixo} - ${c.detalhe}${esc ? ` (${esc.motoristaNome})` : ""}\n`;
+          const escs = getCarEscalas(c, dt);
+          const drv = escs.length ? ` (${escs.map(x => x.motoristaNome).join(" / ")})` : "";
+          txt += `• ${c.prefixo} - ${c.detalhe}${drv}\n`;
         });
         txt += `\n`;
       }
@@ -1648,6 +2211,13 @@
     if (!iso) return "--/--/----";
     const p = String(iso).split("-");
     return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+  }
+
+  function diaSemanaPT(iso) {
+    if (!iso) return "";
+    const dias = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+    const d = new Date(iso + "T12:00:00");
+    return dias[d.getDay()] || "";
   }
 </script>
 </body>
